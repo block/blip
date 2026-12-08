@@ -51,15 +51,19 @@ func TestParseMySQLVersion(t *testing.T) {
 		wantErr bool
 	}{
 		{name: "mysql 8.4.13", version: "8.4.13", major: 8, minor: 4, patch: 13},
-		{name: "four-part aurora version", version: "8.4.7.1", major: 8, minor: 4, patch: 7},
+		{name: "surrounding whitespace", version: " 8.4.13 \n", major: 8, minor: 4, patch: 13},
+		{name: "four-part version", version: "8.4.7.1", major: 8, minor: 4, patch: 7},
 		{name: "mysql 9.1.0", version: "9.1.0", major: 9, minor: 1, patch: 0},
 		{name: "mysql 26.7.0", version: "26.7.0", major: 26, minor: 7, patch: 0},
 		{name: "prerelease suffix", version: "8.0.22-log", major: 8, minor: 0, patch: 22},
 		{name: "percona suffix", version: "8.0.35-27", major: 8, minor: 0, patch: 35},
 		{name: "ubuntu suffix", version: "8.0.35-0ubuntu0.22.04.1", major: 8, minor: 0, patch: 35},
+		{name: "debian mariadb suffix", version: "10.11.6-MariaDB-1:10.11.6+maria~ubu2204", major: 10, minor: 11, patch: 6},
 		{name: "mysql 5.7", version: "5.7.44-log", major: 5, minor: 7, patch: 44},
 		{name: "rds engine string", version: "8.0.mysql_aurora.3.04.0", major: -1, minor: -1, patch: -1, wantErr: true},
+		{name: "suffix only", version: "-log", major: -1, minor: -1, patch: -1, wantErr: true},
 		{name: "garbage string", version: "not-a-version", major: -1, minor: -1, patch: -1, wantErr: true},
+		{name: "whitespace only", version: "   ", major: -1, minor: -1, patch: -1, wantErr: true},
 		{name: "empty string", version: "", major: -1, minor: -1, patch: -1, wantErr: true},
 	}
 
@@ -92,6 +96,8 @@ func TestMySQLVersionGTE(t *testing.T) {
 		{name: "8.0.14-log >= 8.0.14", current: "8.0.14-log", target: "8.0.14", want: true},
 		{name: "8.0.21-log < 8.0.22", current: "8.0.21-log", target: "8.0.22", want: false},
 		{name: "percona 8.0.35-27 >= 8.0.22", current: "8.0.35-27", target: "8.0.22", want: true},
+		{name: "debian mariadb 10.11.6 >= 8.0.14", current: "10.11.6-MariaDB-1:10.11.6+maria~ubu2204", target: "8.0.14", want: true},
+		{name: "whitespace 8.4.13 >= 8.0.22", current: " 8.4.13 \n", target: "8.0.22", want: true},
 		{name: "5.7.44-log < 8.0.22", current: "5.7.44-log", target: "8.0.22", want: false},
 		{name: "invalid current", current: "8.0.mysql_aurora.3.04.0", target: "8.0.22", want: false, wantErr: true},
 		{name: "garbage current", current: "not-a-version", target: "8.0.22", want: false, wantErr: true},

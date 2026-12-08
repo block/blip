@@ -4,7 +4,10 @@ package repl
 
 import (
 	"context"
+	"database/sql"
+	"database/sql/driver"
 	stderrors "errors"
+	"io"
 	"testing"
 
 	"github.com/go-sql-driver/mysql"
@@ -46,11 +49,10 @@ func (f *fakeRowQueries) verify(t *testing.T) {
 	}
 }
 
-func newTestRepl(rowToMap rowToMapFunc, versionGTE versionGTEFunc) *Repl {
+func newTestRepl(rowToMap rowToMapFunc) *Repl {
 	return &Repl{
-		rowToMap:   rowToMap,
-		versionGTE: versionGTE,
-		atLevel:    map[string]replMetrics{},
+		rowToMap: rowToMap,
+		atLevel:  map[string]replMetrics{},
 		errPolicy: map[string]*errors.Policy{
 			ERR_NO_ACCESS: errors.NewPolicy(""),
 		},
@@ -108,10 +110,7 @@ func TestPrepareAndCollectReplicaStatus(t *testing.T) {
 			{query: replicaStatusQuery, row: nil, err: nil},
 		},
 	}
-	c := newTestRepl(fake.rowToMap, func(context.Context, string) (bool, error) {
-		t.Fatal("unexpected version check")
-		return false, nil
-	})
+	c := newTestRepl(fake.rowToMap)
 
 	if _, err := c.Prepare(context.Background(), replPlan(nil, nil)); err != nil {
 		t.Fatal(err)
@@ -158,10 +157,7 @@ func TestCollectDropsNotAReplicaWhenDisabled(t *testing.T) {
 			{query: replicaStatusQuery, row: nil, err: nil},
 		},
 	}
-	c := newTestRepl(fake.rowToMap, func(context.Context, string) (bool, error) {
-		t.Fatal("unexpected version check")
-		return false, nil
-	})
+	c := newTestRepl(fake.rowToMap)
 
 	plan := replPlan(map[string]string{OPT_REPORT_NOT_A_REPLICA: "no"}, nil)
 	if _, err := c.Prepare(context.Background(), plan); err != nil {
@@ -196,10 +192,7 @@ func TestPrepareFallsBackToSlaveStatusOn1064(t *testing.T) {
 			},
 		},
 	}
-	c := newTestRepl(fake.rowToMap, func(context.Context, string) (bool, error) {
-		t.Fatal("unexpected version check on 1064")
-		return false, nil
-	})
+	c := newTestRepl(fake.rowToMap)
 
 	if _, err := c.Prepare(context.Background(), replPlan(nil, nil)); err != nil {
 		t.Fatal(err)
@@ -230,10 +223,7 @@ func TestPrepareKeepsReplicaStatusOn1227AndAppliesErrorPolicy(t *testing.T) {
 			{query: replicaStatusQuery, err: err1227},
 		},
 	}
-	c := newTestRepl(fake.rowToMap, func(context.Context, string) (bool, error) {
-		t.Fatal("unexpected version check on 1227")
-		return false, nil
-	})
+	c := newTestRepl(fake.rowToMap)
 
 	plan := replPlan(nil, map[string]string{
 		ERR_NO_ACCESS: "ignore,stop,zero",
@@ -262,47 +252,21 @@ func TestPrepareKeepsReplicaStatusOn1227AndAppliesErrorPolicy(t *testing.T) {
 	fake.verify(t)
 }
 
-func TestPrepareFallsBackToVersionCheckOnOtherProbeError(t *testing.T) {
-	tests := []struct {
-		name       string
-		versionGTE bool
-		versionErr error
-		wantQuery  string
-	}{
-		{name: "version >= 8.0.22", versionGTE: true, wantQuery: replicaStatusQuery},
-		{name: "version < 8.0.22", versionGTE: false, wantQuery: slaveStatusQuery},
-		{name: "version check fails", versionErr: stderrors.New("db down"), wantQuery: replicaStatusQuery},
+func TestPrepareReturnsErrorOnUnexpectedProbeError(t *testing.T) {
+	probeErr := stderrors.New("connection reset")
+	fake := &fakeRowQueries{
+		t: t,
+		results: []rowQueryResult{
+			{query: replicaStatusQuery, err: probeErr},
+		},
 	}
+	c := newTestRepl(fake.rowToMap)
 
-	for _, tc := range tests {
-		t.Run(tc.name, func(t *testing.T) {
-			fake := &fakeRowQueries{
-				t: t,
-				results: []rowQueryResult{
-					{query: replicaStatusQuery, err: stderrors.New("connection reset")},
-				},
-			}
-			versionCalled := false
-			c := newTestRepl(fake.rowToMap, func(ctx context.Context, version string) (bool, error) {
-				versionCalled = true
-				if version != "8.0.22" {
-					t.Fatalf("version check target = %q, expected 8.0.22", version)
-				}
-				return tc.versionGTE, tc.versionErr
-			})
-
-			if _, err := c.Prepare(context.Background(), replPlan(nil, nil)); err != nil {
-				t.Fatal(err)
-			}
-			if !versionCalled {
-				t.Fatal("expected fallback version check to be called")
-			}
-			if c.statusQuery != tc.wantQuery {
-				t.Fatalf("statusQuery = %q, expected %q", c.statusQuery, tc.wantQuery)
-			}
-			fake.verify(t)
-		})
+	_, err := c.Prepare(context.Background(), replPlan(nil, nil))
+	if !stderrors.Is(err, probeErr) {
+		t.Fatalf("Prepare error = %v, expected error wrapping %v", err, probeErr)
 	}
+	fake.verify(t)
 }
 
 func TestCollectUsesMasterHostWhenSourceHostAbsent(t *testing.T) {
@@ -322,10 +286,7 @@ func TestCollectUsesMasterHostWhenSourceHostAbsent(t *testing.T) {
 			},
 		},
 	}
-	c := newTestRepl(fake.rowToMap, func(context.Context, string) (bool, error) {
-		t.Fatal("unexpected version check")
-		return false, nil
-	})
+	c := newTestRepl(fake.rowToMap)
 
 	if _, err := c.Prepare(context.Background(), replPlan(nil, nil)); err != nil {
 		t.Fatal(err)
@@ -341,16 +302,10 @@ func TestCollectUsesMasterHostWhenSourceHostAbsent(t *testing.T) {
 }
 
 func TestPrepareSkipsProbeWhenDomainNotInPlan(t *testing.T) {
-	c := newTestRepl(
-		func(context.Context, string) (map[string]string, error) {
-			t.Fatal("unexpected probe query when domain not in plan")
-			return nil, nil
-		},
-		func(context.Context, string) (bool, error) {
-			t.Fatal("unexpected version check when domain not in plan")
-			return false, nil
-		},
-	)
+	c := newTestRepl(func(context.Context, string) (map[string]string, error) {
+		t.Fatal("unexpected probe query when domain not in plan")
+		return nil, nil
+	})
 
 	plan := blip.Plan{
 		Levels: map[string]blip.Level{
@@ -362,6 +317,87 @@ func TestPrepareSkipsProbeWhenDomainNotInPlan(t *testing.T) {
 	}
 	if _, err := c.Prepare(context.Background(), plan); err != nil {
 		t.Fatal(err)
+	}
+}
+
+type legacyReplConnector struct {
+	queries *[]string
+}
+
+func (l legacyReplConnector) Connect(context.Context) (driver.Conn, error) {
+	return legacyReplConn{queries: l.queries}, nil
+}
+
+func (l legacyReplConnector) Driver() driver.Driver { return legacyReplDriver{} }
+
+type legacyReplDriver struct{}
+
+func (legacyReplDriver) Open(string) (driver.Conn, error) {
+	return nil, stderrors.New("unused")
+}
+
+type legacyReplConn struct {
+	queries *[]string
+}
+
+func (c legacyReplConn) Prepare(string) (driver.Stmt, error) { return nil, stderrors.New("unused") }
+func (c legacyReplConn) Close() error                        { return nil }
+func (c legacyReplConn) Begin() (driver.Tx, error)           { return nil, stderrors.New("unused") }
+
+func (c legacyReplConn) QueryContext(_ context.Context, query string, _ []driver.NamedValue) (driver.Rows, error) {
+	*c.queries = append(*c.queries, query)
+	switch query {
+	case replicaStatusQuery:
+		return nil, &mysql.MySQLError{Number: 1064, Message: "You have an error in your SQL syntax"}
+	case slaveStatusQuery:
+		return &singleRowDriverRows{
+			cols: []string{"Slave_IO_Running", "Slave_SQL_Running", "Last_Errno", "Master_Host"},
+			vals: []driver.Value{[]byte("Yes"), []byte("Yes"), []byte("0"), []byte("legacy-src.example")},
+		}, nil
+	default:
+		return nil, stderrors.New("unexpected query: " + query)
+	}
+}
+
+type singleRowDriverRows struct {
+	cols []string
+	vals []driver.Value
+	done bool
+}
+
+func (r *singleRowDriverRows) Columns() []string { return r.cols }
+func (r *singleRowDriverRows) Close() error      { return nil }
+func (r *singleRowDriverRows) Next(dest []driver.Value) error {
+	if r.done {
+		return io.EOF
+	}
+	r.done = true
+	copy(dest, r.vals)
+	return nil
+}
+
+func TestNewReplFallsBackToSlaveStatusOn1064(t *testing.T) {
+	var queries []string
+	db := sql.OpenDB(legacyReplConnector{queries: &queries})
+	defer db.Close()
+
+	c := NewRepl(db)
+	if _, err := c.Prepare(context.Background(), replPlan(nil, nil)); err != nil {
+		t.Fatal(err)
+	}
+	if c.statusQuery != slaveStatusQuery {
+		t.Fatalf("statusQuery = %q, expected %q", c.statusQuery, slaveStatusQuery)
+	}
+
+	metrics, err := c.Collect(context.Background(), "kpi")
+	if err != nil {
+		t.Fatal(err)
+	}
+	if len(metrics) != 1 || metrics[0].Name != "running" || metrics[0].Value != 1 || metrics[0].Meta["source"] != "legacy-src.example" {
+		t.Fatalf("metrics = %+v, expected running=1 source=legacy-src.example", metrics)
+	}
+	if len(queries) != 2 || queries[0] != replicaStatusQuery || queries[1] != slaveStatusQuery {
+		t.Fatalf("queries = %v, expected [%q %q]", queries, replicaStatusQuery, slaveStatusQuery)
 	}
 }
 

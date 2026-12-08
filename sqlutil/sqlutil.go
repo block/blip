@@ -118,8 +118,16 @@ func SanitizeTable(table, db string) string {
 	return "`" + v[0] + "`.`" + v[1] + "`"
 }
 
+func cleanMySQLVersion(val string) string {
+	val = strings.TrimSpace(val)
+	if idx := strings.IndexAny(val, "-+ \t\r\n"); idx != -1 {
+		val = val[:idx]
+	}
+	return val
+}
+
 func parseMySQLVersion(val string) (int, int, int, error) {
-	currentVersion, err := ver.NewVersion(val)
+	currentVersion, err := ver.NewVersion(cleanMySQLVersion(val))
 	if err != nil {
 		return -1, -1, -1, err
 	}
@@ -131,11 +139,11 @@ func parseMySQLVersion(val string) (int, int, int, error) {
 }
 
 func mysqlVersionGTE(current, target string) (bool, error) {
-	currentVersion, err := ver.NewVersion(current)
+	currentVersion, err := ver.NewVersion(cleanMySQLVersion(current))
 	if err != nil {
 		return false, err
 	}
-	targetVersion, err := ver.NewVersion(target)
+	targetVersion, err := ver.NewVersion(cleanMySQLVersion(target))
 	if err != nil {
 		return false, err
 	}

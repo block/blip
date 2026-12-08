@@ -28,7 +28,6 @@ const (
 )
 
 type rowToMapFunc func(context.Context, string) (map[string]string, error)
-type versionGTEFunc func(context.Context, string) (bool, error)
 
 type replMetrics struct {
 	chedkRunning bool
@@ -36,7 +35,6 @@ type replMetrics struct {
 
 type Repl struct {
 	rowToMap        rowToMapFunc
-	versionGTE      versionGTEFunc
 	atLevel         map[string]replMetrics
 	errPolicy       map[string]*errors.Policy
 	stop            bool
@@ -50,9 +48,6 @@ func NewRepl(db *sql.DB) *Repl {
 	return &Repl{
 		rowToMap: func(ctx context.Context, query string) (map[string]string, error) {
 			return sqlutil.RowToMap(ctx, db, query)
-		},
-		versionGTE: func(ctx context.Context, version string) (bool, error) {
-			return sqlutil.MySQLVersionGTE(version, db, ctx)
 		},
 		// --
 		atLevel: map[string]replMetrics{},
@@ -140,11 +135,15 @@ LEVEL:
 		return nil, nil
 	}
 
-	c.statusQuery = c.detectStatusQuery(ctx)
+	query, err := c.detectStatusQuery(ctx)
+	if err != nil {
+		return nil, err
+	}
+	c.statusQuery = query
 	return nil, nil
 }
 
-func (c *Repl) detectStatusQuery(ctx context.Context) string {
+func (c *Repl) detectStatusQuery(ctx context.Context) (string, error) {
 	// MySQL 8.0.22 added SHOW REPLICA STATUS, and MySQL 8.4 removed
 	// SHOW SLAVE STATUS. Probe SHOW REPLICA STATUS instead of relying on
 	// @@version parsing because Blip supports multiple MySQL-compatible
@@ -152,31 +151,22 @@ func (c *Repl) detectStatusQuery(ctx context.Context) string {
 	_, err := c.rowToMap(ctx, replicaStatusQuery)
 	if err == nil {
 		blip.Debug("probe succeeded: using %s", replicaStatusQuery)
-		return replicaStatusQuery
+		return replicaStatusQuery, nil
 	}
 
 	switch myerr.MySQLErrorCode(err) {
 	case 1227: // access denied: statement is supported, error policy handles this at Collect
 		blip.Debug("probe access denied (1227): using %s", replicaStatusQuery)
-		return replicaStatusQuery
+		return replicaStatusQuery, nil
 	case 1064: // syntax error: SHOW REPLICA STATUS is not supported
 		blip.Debug("probe syntax error (1064): using %s", slaveStatusQuery)
-		return slaveStatusQuery
+		return slaveStatusQuery, nil
 	}
 
-	// On any other error (for example a transient connection error), fall back
-	// to checking the MySQL version.
-	ok, verErr := c.versionGTE(ctx, "8.0.22")
-	if verErr != nil {
-		blip.Debug("probe failed (%v) and version check failed (%v): using %s", err, verErr, replicaStatusQuery)
-		return replicaStatusQuery
-	}
-	if ok {
-		blip.Debug("probe failed (%v), version >= 8.0.22: using %s", err, replicaStatusQuery)
-		return replicaStatusQuery
-	}
-	blip.Debug("probe failed (%v), version < 8.0.22: using %s", err, slaveStatusQuery)
-	return slaveStatusQuery
+	// Return any other probe error (for example a transient connection error)
+	// so the engine retries Prepare with backoff instead of locking in the wrong
+	// statement until the next plan change.
+	return "", fmt.Errorf("cannot probe %s: %w", replicaStatusQuery, err)
 }
 
 func (c *Repl) Collect(ctx context.Context, levelName string) ([]blip.MetricValue, error) {

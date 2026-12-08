@@ -91,7 +91,9 @@ func (c *Binlog) Prepare(ctx context.Context, plan blip.Plan) (func(), error) {
 	dom := plan.Levels[atLevel].Collect[DOMAIN] // domain at which size.binlog is collected
 
 	// As of MySQL 8.0.14, SHOW BINARY LOGS has 3 cols instead of 2
-	if ok, _ := sqlutil.MySQLVersionGTE("8.0.14", c.db, ctx); ok {
+	if ok, err := sqlutil.MySQLVersionGTE("8.0.14", c.db, ctx); err != nil {
+		blip.Debug("failed to check MySQL version: %v", err)
+	} else if ok {
 		c.cols3 = true
 	}
 

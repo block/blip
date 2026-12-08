@@ -22,35 +22,45 @@ const (
 	ERR_NO_ACCESS = "access-denied"
 
 	OPT_REPORT_NOT_A_REPLICA = "report-not-a-replica"
+
+	replicaStatusQuery = "SHOW REPLICA STATUS"
+	slaveStatusQuery   = "SHOW SLAVE STATUS"
 )
+
+type rowToMapFunc func(context.Context, string) (map[string]string, error)
+type versionGTEFunc func(context.Context, string) (bool, error)
 
 type replMetrics struct {
 	chedkRunning bool
 }
 
 type Repl struct {
-	db              *sql.DB
+	rowToMap        rowToMapFunc
+	versionGTE      versionGTEFunc
 	atLevel         map[string]replMetrics
 	errPolicy       map[string]*errors.Policy
 	stop            bool
 	dropNotAReplica map[string]bool
 	statusQuery     string
-	newTerms        bool
 }
 
 var _ blip.Collector = &Repl{}
 
 func NewRepl(db *sql.DB) *Repl {
 	return &Repl{
-		db: db,
+		rowToMap: func(ctx context.Context, query string) (map[string]string, error) {
+			return sqlutil.RowToMap(ctx, db, query)
+		},
+		versionGTE: func(ctx context.Context, version string) (bool, error) {
+			return sqlutil.MySQLVersionGTE(version, db, ctx)
+		},
 		// --
 		atLevel: map[string]replMetrics{},
 		errPolicy: map[string]*errors.Policy{
 			ERR_NO_ACCESS: errors.NewPolicy(""),
 		},
 		dropNotAReplica: map[string]bool{},
-		statusQuery:     "SHOW SLAVE STATUS", // SHOW REPLICA STATUS as of 8.022
-		newTerms:        false,
+		statusQuery:     replicaStatusQuery,
 	}
 }
 
@@ -91,7 +101,7 @@ func (c *Repl) Help() blip.CollectorHelp {
 }
 
 func (c *Repl) Prepare(ctx context.Context, plan blip.Plan) (func(), error) {
-	haveVersion := false
+	configured := false
 
 LEVEL:
 	for _, level := range plan.Levels {
@@ -99,6 +109,7 @@ LEVEL:
 		if !ok {
 			continue LEVEL // not collected in this level
 		}
+		configured = true
 
 		if len(dom.Metrics) == 0 {
 			return nil, fmt.Errorf("no metrics specified, expect at least one collector metric (run 'blip --print-domains' to list collector metrics)")
@@ -123,24 +134,49 @@ LEVEL:
 			}
 			blip.Debug("error policy: %s=%s", ERR_NO_ACCESS, c.errPolicy[ERR_NO_ACCESS])
 		}
-
-		// SHOW REPLICA STATUS as of 8.022
-		if haveVersion {
-			continue
-		}
-		major, _, patch := sqlutil.MySQLVersion(ctx, c.db)
-		if major == -1 {
-			blip.Debug("failed to get/parse MySQL version, ignoring")
-			continue
-		}
-		haveVersion = true
-		if major == 8 && patch >= 22 {
-			c.statusQuery = "SHOW REPLICA STATUS"
-			c.newTerms = true
-		}
-		blip.Debug("mysql %d.x.%d %s", major, patch, c.statusQuery)
 	}
+
+	if !configured {
+		return nil, nil
+	}
+
+	c.statusQuery = c.detectStatusQuery(ctx)
 	return nil, nil
+}
+
+func (c *Repl) detectStatusQuery(ctx context.Context) string {
+	// MySQL 8.0.22 added SHOW REPLICA STATUS, and MySQL 8.4 removed
+	// SHOW SLAVE STATUS. Probe SHOW REPLICA STATUS instead of relying on
+	// @@version parsing because Blip supports multiple MySQL-compatible
+	// distributions and version string formats.
+	_, err := c.rowToMap(ctx, replicaStatusQuery)
+	if err == nil {
+		blip.Debug("probe succeeded: using %s", replicaStatusQuery)
+		return replicaStatusQuery
+	}
+
+	switch myerr.MySQLErrorCode(err) {
+	case 1227: // access denied: statement is supported, error policy handles this at Collect
+		blip.Debug("probe access denied (1227): using %s", replicaStatusQuery)
+		return replicaStatusQuery
+	case 1064: // syntax error: SHOW REPLICA STATUS is not supported
+		blip.Debug("probe syntax error (1064): using %s", slaveStatusQuery)
+		return slaveStatusQuery
+	}
+
+	// On any other error (for example a transient connection error), fall back
+	// to checking the MySQL version.
+	ok, verErr := c.versionGTE(ctx, "8.0.22")
+	if verErr != nil {
+		blip.Debug("probe failed (%v) and version check failed (%v): using %s", err, verErr, replicaStatusQuery)
+		return replicaStatusQuery
+	}
+	if ok {
+		blip.Debug("probe failed (%v), version >= 8.0.22: using %s", err, replicaStatusQuery)
+		return replicaStatusQuery
+	}
+	blip.Debug("probe failed (%v), version < 8.0.22: using %s", err, slaveStatusQuery)
+	return slaveStatusQuery
 }
 
 func (c *Repl) Collect(ctx context.Context, levelName string) ([]blip.MetricValue, error) {
@@ -156,7 +192,7 @@ func (c *Repl) Collect(ctx context.Context, levelName string) ([]blip.MetricValu
 
 	// Return SHOW SLAVE|REPLICA STATUS as map[string]string, which can be nil
 	// if MySQL is not a replica
-	replStatus, err := sqlutil.RowToMap(ctx, c.db, c.statusQuery)
+	replStatus, err := c.rowToMap(ctx, c.statusQuery)
 	if err != nil {
 		return c.collectError(err)
 	}
@@ -192,8 +228,8 @@ func (c *Repl) Collect(ctx context.Context, levelName string) ([]blip.MetricValu
 		}
 		// Make sure we have results.
 		if len(replStatus) != 0 {
-			if c.newTerms {
-				m.Meta["source"] = replStatus["Source_Host"]
+			if source, ok := replStatus["Source_Host"]; ok {
+				m.Meta["source"] = source
 			} else {
 				m.Meta["source"] = replStatus["Master_Host"]
 			}

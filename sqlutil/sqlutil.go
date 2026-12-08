@@ -118,6 +118,30 @@ func SanitizeTable(table, db string) string {
 	return "`" + v[0] + "`.`" + v[1] + "`"
 }
 
+func parseMySQLVersion(val string) (int, int, int, error) {
+	currentVersion, err := ver.NewVersion(val)
+	if err != nil {
+		return -1, -1, -1, err
+	}
+	v := currentVersion.Segments()
+	if len(v) < 3 {
+		return -1, -1, -1, fmt.Errorf("invalid MySQL version %q", val)
+	}
+	return v[0], v[1], v[2], nil
+}
+
+func mysqlVersionGTE(current, target string) (bool, error) {
+	currentVersion, err := ver.NewVersion(current)
+	if err != nil {
+		return false, err
+	}
+	targetVersion, err := ver.NewVersion(target)
+	if err != nil {
+		return false, err
+	}
+	return currentVersion.Core().GreaterThanOrEqual(targetVersion.Core()), nil
+}
+
 // MySQLVersion returns the MySQL version as integers: major, minor, patch.
 func MySQLVersion(ctx context.Context, db *sql.DB) (int, int, int) {
 	var val string
@@ -125,12 +149,11 @@ func MySQLVersion(ctx context.Context, db *sql.DB) (int, int, int) {
 	if err != nil {
 		return -1, -1, -1
 	}
-	cuurentVersion, _ := ver.NewVersion(val)
-	v := cuurentVersion.Segments()
-	if len(v) != 3 {
+	major, minor, patch, err := parseMySQLVersion(val)
+	if err != nil {
 		return -1, -1, -1
 	}
-	return v[0], v[1], v[2]
+	return major, minor, patch
 }
 
 // MySQLVersionGTE returns true if the current MySQL version is >= version.
@@ -141,14 +164,7 @@ func MySQLVersionGTE(version string, db *sql.DB, ctx context.Context) (bool, err
 	if err != nil {
 		return false, err
 	}
-	cuurentVersion, _ := ver.NewVersion(val)
-
-	targetVersion, err := ver.NewVersion(version)
-	if err != nil {
-		return false, err
-	}
-
-	return cuurentVersion.GreaterThanOrEqual(targetVersion), nil
+	return mysqlVersionGTE(val, version)
 }
 
 // ReadOnly returns true if the err is a MySQL read-only error caused by writing

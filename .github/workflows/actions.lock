@@ -8,12 +8,15 @@ workflows:
         - 'actions/setup-go@v2.2.0'
     '.github/workflows/codeql-analysis.yml':
         - 'actions/checkout@v2.8.0'
-        - 'github/codeql-action@v1'
+        - 'github/codeql-action@v1.1.39'
     '.github/workflows/hugo.yml':
         - 'actions/checkout@v4.4.0'
         - 'actions/configure-pages@v5.0.0'
         - 'actions/deploy-pages@v4.0.5'
         - 'actions/upload-pages-artifact@v3.0.1'
+    '.github/workflows/verify-actions-lock.yml':
+        - 'actions/checkout@v2.8.0'
+        - 'github/gh-actions-lock@verify/v0.5.1'
 dependencies:
     'actions/checkout@v2.8.0':
         ref: 'v2.8.0'
@@ -52,8 +55,13 @@ dependencies:
         repo_id: 496012378
         uses:
             - 'actions/upload-artifact@v4'
-    'github/codeql-action@v1':
-        ref: 'v1'
+    'github/codeql-action@v1.1.39':
+        ref: 'v1.1.39'
         commit: 'sha1-231aa2c8a89117b126725a0e11897209b7118144'
         owner_id: 9919
         repo_id: 259445878
+    'github/gh-actions-lock@verify/v0.5.1':
+        ref: 'verify/v0.5.1'
+        commit: 'sha1-5fa07d19c267d19e29f4341f10fdf7f516375038'
+        owner_id: 9919
+        repo_id: 1217640442

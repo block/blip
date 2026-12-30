@@ -47,7 +47,10 @@ func (noRows) Close() error              { return nil }
 func (noRows) Next([]driver.Value) error { return io.EOF }
 
 func TestQRTFlushTimeout(t *testing.T) {
-	c := NewQRT(sql.OpenDB(flushDB{}))
+	db := sql.OpenDB(flushDB{})
+	defer db.Close()
+
+	c := NewQRT(db)
 	_, err := c.Prepare(t.Context(), blip.Plan{Levels: map[string]blip.Level{
 		"level": {
 			Name:    "level",

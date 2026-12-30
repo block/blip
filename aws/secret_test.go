@@ -24,13 +24,10 @@ func testSecretsManager(t *testing.T, handler http.HandlerFunc) aws.Config {
 	server := httptest.NewServer(handler)
 	t.Cleanup(server.Close)
 	return aws.Config{
-		Credentials: credentials.NewStaticCredentialsProvider("access-key", "secret-key", ""),
-		//nolint:staticcheck // BaseEndpoint needs a newer AWS SDK
-		EndpointResolver: aws.EndpointResolverFunc(func(service, region string) (aws.Endpoint, error) {
-			return aws.Endpoint{URL: server.URL, SigningRegion: "us-east-1"}, nil
-		}),
-		HTTPClient: server.Client(),
-		Region:     "us-east-1",
+		Credentials:  credentials.NewStaticCredentialsProvider("access-key", "secret-key", ""),
+		BaseEndpoint: aws.String(server.URL),
+		HTTPClient:   server.Client(),
+		Region:       "us-east-1",
 		Retryer: func() aws.Retryer {
 			return aws.NopRetryer{}
 		},

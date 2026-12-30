@@ -7,6 +7,7 @@ import (
 	"database/sql"
 	"database/sql/driver"
 	"errors"
+	"io"
 )
 
 // ContextDB returns a *sql.DB for testing how collectors handle a query
@@ -77,6 +78,66 @@ func (contextRows) Close() error {
 func (r contextRows) Next([]driver.Value) error {
 	<-r.ctx.Done()
 	return r.ctx.Err()
+}
+
+// RowDB returns a *sql.DB for testing how collectors handle a read that fails
+// part way, without a running MySQL instance. Queries return the given row,
+// then fail with *readErr unless it's nil. Statements succeed and do nothing.
+func RowDB(readErr *error, row ...driver.Value) *sql.DB {
+	return sql.OpenDB(rowConnector{readErr: readErr, row: row})
+}
+
+type rowConnector struct {
+	readErr *error
+	row     []driver.Value
+}
+
+func (c rowConnector) Connect(context.Context) (driver.Conn, error) {
+	return rowConn{rowConnector: c}, nil
+}
+
+func (rowConnector) Driver() driver.Driver {
+	return contextDriver{}
+}
+
+type rowConn struct {
+	contextConn
+	rowConnector
+}
+
+var _ driver.ExecerContext = rowConn{}
+
+func (c rowConn) QueryContext(context.Context, string, []driver.NamedValue) (driver.Rows, error) {
+	return &rowRows{rowConnector: c.rowConnector}, nil
+}
+
+func (rowConn) ExecContext(context.Context, string, []driver.NamedValue) (driver.Result, error) {
+	return driver.ResultNoRows, nil
+}
+
+type rowRows struct {
+	rowConnector
+	read bool
+}
+
+func (r *rowRows) Columns() []string {
+	return make([]string, len(r.row))
+}
+
+func (*rowRows) Close() error {
+	return nil
+}
+
+func (r *rowRows) Next(dest []driver.Value) error {
+	if !r.read {
+		r.read = true
+		copy(dest, r.row)
+		return nil
+	}
+	if *r.readErr != nil {
+		return *r.readErr
+	}
+	return io.EOF
 }
 
 // PingDB returns a *sql.DB for tests that need a database only to connect,

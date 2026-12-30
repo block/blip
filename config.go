@@ -18,7 +18,7 @@ import (
 	"strings"
 	"time"
 
-	"gopkg.in/yaml.v2"
+	"go.yaml.in/yaml/v2"
 )
 
 const (
@@ -314,7 +314,7 @@ func (c *ConfigAPI) ApplyDefaults(b Config) {
 // --------------------------------------------------------------------------
 
 type ConfigHTTP struct {
-	Proxy string `yaml:"proxy,omityempty"`
+	Proxy string `yaml:"proxy,omitempty"`
 }
 
 func DefaultConfigHTTP() ConfigHTTP {

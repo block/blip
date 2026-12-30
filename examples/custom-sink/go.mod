@@ -8,7 +8,7 @@ replace github.com/block/blip/v2 => ../../
 
 require (
 	github.com/block/blip/v2 v2.0.0-00010101000000-000000000000
-	gopkg.in/yaml.v2 v2.4.0
+	go.yaml.in/yaml/v2 v2.4.5
 )
 
 require (

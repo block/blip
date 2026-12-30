@@ -64,8 +64,8 @@ func NewDatadog(monitorId string, opts, tags map[string]string, httpClient *http
 		if k == "host" {
 			resources = []datadogV2.MetricResource{
 				{
-					Name: datadog.PtrString(v),
-					Type: datadog.PtrString("host"),
+					Name: new(v),
+					Type: new("host"),
 				},
 			}
 		}
@@ -230,9 +230,7 @@ func (s *Datadog) send(ctx context.Context, m *blip.Metrics, allowCheckpoint boo
 				// There are meta or groups (or both), so we MUST COPY tags
 				// from s.tags and the rest into a new map
 				tags = make([]string, 0, len(s.tags)+len(metrics[i].Meta)+len(metrics[i].Group))
-				for _, v := range s.tags { // copy tags (from config)
-					tags = append(tags, v)
-				}
+				tags = append(tags, s.tags...)
 
 				for k, v := range metrics[i].Meta { // metric meta
 					if k == "ts" { // avoid time series explosion: ts is high cardinality
@@ -278,8 +276,8 @@ func (s *Datadog) send(ctx context.Context, m *blip.Metrics, allowCheckpoint boo
 						Type:   datadogV2.METRICINTAKETYPE_COUNT.Ptr(),
 						Points: []datadogV2.MetricPoint{
 							{
-								Value:     datadog.PtrFloat64(metrics[i].Value),
-								Timestamp: datadog.PtrInt64(timestamp),
+								Value:     new(metrics[i].Value),
+								Timestamp: new(timestamp),
 							},
 						},
 						Tags:      tags,
@@ -299,8 +297,8 @@ func (s *Datadog) send(ctx context.Context, m *blip.Metrics, allowCheckpoint boo
 						Type:   datadogV2.METRICINTAKETYPE_GAUGE.Ptr(),
 						Points: []datadogV2.MetricPoint{
 							{
-								Value:     datadog.PtrFloat64(metrics[i].Value),
-								Timestamp: datadog.PtrInt64(timestamp),
+								Value:     new(metrics[i].Value),
+								Timestamp: new(timestamp),
 							},
 						},
 						Tags:      tags,

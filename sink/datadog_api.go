@@ -299,14 +299,14 @@ func datadogRawCapacity(series []datadogV2.MetricSeries, target int) int {
 	// perSeries >= 512. Cap before doubling or multiplying to avoid overflow.
 	stringBudget := (perSeries - 128) / 2
 	var sizes [8]int
-	for i := 0; i < samples; i++ {
+	for i := range samples {
 		// Include both ends; quotient/remainder avoids multiplying count by i.
 		divisor := max(samples-1, 1)
 		index := (count-1)/divisor*i + (count-1)%divisor*i/divisor
 		value := &series[index]
 		size := min(len(value.Metric), stringBudget)
 		tags := min(len(value.Tags), 16)
-		for j := 0; j < tags; j++ {
+		for j := range tags {
 			divisor := max(tags-1, 1)
 			index := (len(value.Tags)-1)/divisor*j + (len(value.Tags)-1)%divisor*j/divisor
 			size += min(len(value.Tags[index]), stringBudget-size)
@@ -409,10 +409,7 @@ func (s *Datadog) sendAPI(ctx context.Context, series []datadogV2.MetricSeries, 
 					payload.seriesCount, attempt, payload.uncompressedBytes, payload.compressedBytes, err)
 			}
 
-			maxSeries = payload.seriesCount / 2
-			if maxSeries < 1 {
-				maxSeries = 1
-			}
+			maxSeries = max(payload.seriesCount/2, 1)
 			s.reduceMaxSeriesPerRequest(maxSeries)
 
 			prepareStart = time.Now()

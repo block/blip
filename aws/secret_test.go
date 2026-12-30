@@ -25,6 +25,7 @@ func testSecretsManager(t *testing.T, handler http.HandlerFunc) aws.Config {
 	t.Cleanup(server.Close)
 	return aws.Config{
 		Credentials: credentials.NewStaticCredentialsProvider("access-key", "secret-key", ""),
+		//nolint:staticcheck // BaseEndpoint needs a newer AWS SDK
 		EndpointResolver: aws.EndpointResolverFunc(func(service, region string) (aws.Endpoint, error) {
 			return aws.Endpoint{URL: server.URL, SigningRegion: "us-east-1"}, nil
 		}),
@@ -50,8 +51,7 @@ func TestGetSecretPayloadWrapsAPIError(t *testing.T) {
 	if !strings.HasPrefix(err.Error(), "Secrets Manager API error: ") {
 		t.Errorf("got error %q, expected prefix 'Secrets Manager API error: '", err)
 	}
-	var notFound *types.ResourceNotFoundException
-	if !errors.As(err, &notFound) {
+	if _, ok := errors.AsType[*types.ResourceNotFoundException](err); !ok {
 		t.Errorf("errors.As(%v, *types.ResourceNotFoundException) = false, expected true", err)
 	}
 }
@@ -77,8 +77,7 @@ func TestGetSecretPayloadWrapsCanceled(t *testing.T) {
 	if err == nil {
 		t.Fatal("got nil error, expected request canceled error")
 	}
-	var canceled *aws.RequestCanceledError
-	if !errors.As(err, &canceled) {
+	if _, ok := errors.AsType[*aws.RequestCanceledError](err); !ok {
 		t.Errorf("errors.As(%v, *aws.RequestCanceledError) = false, expected true", err)
 	}
 	if !errors.Is(err, context.DeadlineExceeded) {
@@ -97,8 +96,7 @@ func TestGetSecretWrapsDecodeError(t *testing.T) {
 	})
 
 	_, err := blipAWS.NewSecret("test-secret", cfg).GetSecret(context.Background())
-	var syntaxErr *json.SyntaxError
-	if !errors.As(err, &syntaxErr) {
+	if _, ok := errors.AsType[*json.SyntaxError](err); !ok {
 		t.Errorf("errors.As(%v, *json.SyntaxError) = false, expected true", err)
 	}
 }

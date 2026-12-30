@@ -90,13 +90,13 @@ func (w *Writer) Write(stopChan, doneChan chan struct{}) error {
 	// This must be done else the simpler UPDATE statements below, which is the
 	// real heartbeat, will fail because there's no match row.
 	var ping string
-	var params []interface{}
+	var params []any
 	if w.srcRole != "" {
 		ping = fmt.Sprintf("INSERT INTO %s (src_id, src_role, ts, freq) VALUES (?, ?, NOW(3), ?) ON DUPLICATE KEY UPDATE ts=NOW(3), freq=?, src_role=?", w.table)
-		params = []interface{}{w.srcId, w.srcRole, w.freq.Milliseconds(), w.freq.Milliseconds(), w.srcRole}
+		params = []any{w.srcId, w.srcRole, w.freq.Milliseconds(), w.freq.Milliseconds(), w.srcRole}
 	} else {
 		ping = fmt.Sprintf("INSERT INTO %s (src_id, src_role, ts, freq) VALUES (?, NULL, NOW(3), ?) ON DUPLICATE KEY UPDATE ts=NOW(3), freq=?, src_role=NULL", w.table)
-		params = []interface{}{w.monitorId, w.freq.Milliseconds(), w.freq.Milliseconds()}
+		params = []any{w.monitorId, w.freq.Milliseconds(), w.freq.Milliseconds()}
 	}
 	blip.Debug("%s: first heartbeat: %s", w.monitorId, ping)
 	for {

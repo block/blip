@@ -140,9 +140,7 @@ func (pl *Loader) LoadShared(cfg blip.ConfigPlans, dbMaker blip.DbFactory) error
 		}
 
 		// Save all plans from table by name
-		for _, pm := range plans {
-			sharedPlans = append(sharedPlans, pm)
-		}
+		sharedPlans = append(sharedPlans, plans...)
 	}
 
 	// Load default plans if no shared plans are specified and default plans
@@ -226,9 +224,7 @@ func (pl *Loader) LoadMonitor(mon blip.ConfigMonitor, dbMaker blip.DbFactory) er
 		if err != nil {
 			return err
 		}
-		for _, pm := range plans {
-			monitorPlans = append(monitorPlans, pm)
-		}
+		monitorPlans = append(monitorPlans, plans...)
 	}
 
 	pl.Lock()
@@ -443,7 +439,7 @@ func ReadFile(file string) (blip.Plan, error) {
 
 	var pf planFile
 	if err := yaml.Unmarshal(bytes, &pf); err != nil {
-		return blip.Plan{}, fmt.Errorf("cannot decode YAML in %s: %s", file, err)
+		return blip.Plan{}, fmt.Errorf("cannot decode YAML in %s: %w", file, err)
 	}
 
 	levels := make(map[string]blip.Level, len(pf))
@@ -466,7 +462,7 @@ func ReadFile(file string) (blip.Plan, error) {
 func ReadVariable(strVal, planName string) (blip.Plan, error) {
 	var pf planFile
 	if err := yaml.Unmarshal([]byte(strVal), &pf); err != nil {
-		return blip.Plan{}, fmt.Errorf("cannot decode YAML: %s", err)
+		return blip.Plan{}, fmt.Errorf("cannot decode YAML: %w", err)
 	}
 
 	levels := make(map[string]blip.Level, len(pf))

@@ -1,0 +1,52 @@
+version: "2"
+linters:
+  enable:
+    - errcheck      # unchecked errors
+    - govet         # suspicious constructs
+    - staticcheck   # comprehensive static analysis
+    - ineffassign   # useless assignments
+    - unused        # unused code
+    - gocritic      # opinionated but catches real bugs
+    - errorlint     # proper error wrapping and comparison
+    - modernize     # prefer modern language and stdlib idioms
+    - noctx         # queries and requests without a context
+    - bodyclose     # unclosed HTTP response bodies
+    - exhaustive    # missing switch cases
+    - rowserrcheck  # unchecked rows.Err after iterating
+    - testifylint   # idiomatic testify assertions
+  settings:
+    exhaustive:
+      default-signifies-exhaustive: true
+    gocritic:
+      disabled-checks:
+        - ifElseChain # style only; long comments fit if-else better
+    staticcheck:
+      checks:
+        - all
+        # golangci-lint's defaults
+        - -ST1000
+        - -ST1003
+        - -ST1016
+        - -ST1020
+        - -ST1021
+        - -ST1022
+        # Error text is reported in events and logs, so don't change it for style
+        - -ST1005
+    testifylint:
+      disable:
+        - require-error # assert is fine when the test can continue
+  exclusions:
+    presets:
+      # Unchecked errors from Close, Flush, fmt.Print*, and similar
+      - std-error-handling
+    rules:
+      - path: _test\.go|^test/
+        linters: [errcheck, noctx]
+      # https://github.com/block/blip/pull/185 fixes this collector. Remove this
+      # rule when it's merged.
+      - path: ^metrics/size\.database/
+        linters: [rowserrcheck]
+formatters:
+  enable:
+    - gofmt
+    - goimports

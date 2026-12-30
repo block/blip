@@ -49,7 +49,7 @@ func TestEnvInterpolation(t *testing.T) {
 	defer os.Unsetenv(envKey)
 
 	err := os.Setenv(envKey, envVal)
-	require.Nil(t, err)
+	require.NoError(t, err)
 
 	cfg := blip.Config{MySQL: blip.ConfigMySQL{Password: fmt.Sprintf("${%s}", envKey)}}
 	cfg.InterpolateEnvVars()

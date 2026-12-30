@@ -69,7 +69,7 @@ func (p Plan) Validate() error {
 		}
 		d, err := time.ParseDuration(freq)
 		if err != nil {
-			return fmt.Errorf("at %s: invalid freq: %s: %s", levelName, freq, err)
+			return fmt.Errorf("at %s: invalid freq: %s: %w", levelName, freq, err)
 		}
 		if firstLevelName, ok := freqs[d]; ok {
 			return fmt.Errorf("at %s: duplicate freq: %s (%s): first seen at %s", levelName, freq, d, firstLevelName)

@@ -7,12 +7,12 @@ import (
 	"strings"
 )
 
-func TableIoWaitQuery(set map[string]string, metrics []string) (string, []interface{}) {
+func TableIoWaitQuery(set map[string]string, metrics []string) (string, []any) {
 	columns := setColumns(set, metrics)
 
 	query := fmt.Sprintf("SELECT %s FROM performance_schema.table_io_waits_summary_by_table", strings.Join(columns, ", "))
 	var where string
-	var params []interface{}
+	var params []any
 	if include := set[OPT_INCLUDE]; include != "" {
 		where, params = setWhere(strings.Split(set[OPT_INCLUDE], ","), true)
 	} else {
@@ -23,7 +23,7 @@ func TableIoWaitQuery(set map[string]string, metrics []string) (string, []interf
 
 // TableIoWaitSchemaQuery rolls up table handler counters by the schema that owns
 // each table. The count columns provide the weights for average wait times.
-func TableIoWaitSchemaQuery(set map[string]string, metrics []string) (string, []interface{}) {
+func TableIoWaitSchemaQuery(set map[string]string, metrics []string) (string, []any) {
 	columns := setColumns(set, metrics)[2:]
 	selectColumns := []string{"OBJECT_SCHEMA", "'' AS OBJECT_NAME"}
 	for _, column := range columns {
@@ -40,7 +40,7 @@ func TableIoWaitSchemaQuery(set map[string]string, metrics []string) (string, []
 		}
 	}
 	var where string
-	var params []interface{}
+	var params []any
 	if include := set[OPT_INCLUDE]; include != "" {
 		where, params = setWhere(strings.Split(include, ","), true)
 	} else {
@@ -61,9 +61,7 @@ func setColumns(set map[string]string, metrics []string) []string {
 	columns := []string{"OBJECT_SCHEMA", "OBJECT_NAME"}
 
 	if all, ok := set[OPT_ALL]; ok && strings.ToLower(all) == "yes" {
-		for _, name := range columnNames {
-			columns = append(columns, name)
-		}
+		columns = append(columns, columnNames...)
 	} else {
 		// Default
 		for _, metric := range metrics {
@@ -78,12 +76,13 @@ func setColumns(set map[string]string, metrics []string) []string {
 	return columns
 }
 
-func setWhere(tables []string, isInclude bool) (string, []interface{}) {
-	where := " WHERE "
+func setWhere(tables []string, isInclude bool) (string, []any) {
+	var where strings.Builder
+	where.WriteString(" WHERE ")
 	if !isInclude {
-		where = where + "NOT "
+		where.WriteString("NOT ")
 	}
-	var params []interface{} = make([]interface{}, 0)
+	var params = make([]any, 0)
 
 	for i, excludeTable := range tables {
 		if strings.Contains(excludeTable, ".") {
@@ -92,22 +91,22 @@ func setWhere(tables []string, isInclude bool) (string, []interface{}) {
 			table := dbAndTable[1]
 			if table == "*" {
 				params = append(params, db)
-				where = where + "(OBJECT_SCHEMA = ?)"
+				where.WriteString("(OBJECT_SCHEMA = ?)")
 			} else {
 				params = append(params, db, table)
-				where = where + "(OBJECT_SCHEMA = ? AND OBJECT_NAME = ?)"
+				where.WriteString("(OBJECT_SCHEMA = ? AND OBJECT_NAME = ?)")
 			}
 		} else {
 			params = append(params, excludeTable)
-			where = where + "(OBJECT_NAME = ?)"
+			where.WriteString("(OBJECT_NAME = ?)")
 		}
 		if i != (len(tables) - 1) {
 			if isInclude {
-				where = where + " OR "
+				where.WriteString(" OR ")
 			} else {
-				where = where + " AND NOT "
+				where.WriteString(" AND NOT ")
 			}
 		}
 	}
-	return where, params
+	return where.String(), params
 }

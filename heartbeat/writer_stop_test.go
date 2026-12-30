@@ -147,7 +147,7 @@ func TestWriterStopsDuringWrite(t *testing.T) {
 
 	defer writeTestHangAt.Store(0)
 
-	for i := 0; i < 20; i++ {
+	for range 20 {
 		// First write (INSERT) hangs. The status is set before the write, so the
 		// stop can come just before the write starts, which tests stopping it too.
 		writeTestWrites.Store(0)

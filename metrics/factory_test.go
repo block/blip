@@ -32,7 +32,7 @@ func (f *providerFactory) MakeWithDBProvider(
 ) (blip.Collector, error) {
 	f.providerCalls++
 	f.provider = provider
-	return f.MetricFactory.Make(domain, args)
+	return f.Make(domain, args)
 }
 
 type testProvider struct {

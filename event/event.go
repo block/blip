@@ -82,7 +82,7 @@ func Send(eventName string) {
 
 // Sendf sends an event and formatted message.
 // Non-monitor parts of Blip use this function.
-func Sendf(eventName string, msg string, args ...interface{}) {
+func Sendf(eventName string, msg string, args ...any) {
 	send(Event{
 		Ts:      time.Now(),
 		Event:   eventName,
@@ -100,7 +100,7 @@ func Error(eventName string, msg string) {
 }
 
 // Errorf sends an event flagged as an error with a formatted message.
-func Errorf(eventName string, msg string, args ...interface{}) {
+func Errorf(eventName string, msg string, args ...any) {
 	send(Event{
 		Ts:      time.Now(),
 		Event:   eventName,
@@ -139,7 +139,7 @@ func (s MonitorReceiver) Send(eventName string) {
 }
 
 // Sendf sends an event and formatted message from the monitor.
-func (s MonitorReceiver) Sendf(eventName string, msg string, args ...interface{}) {
+func (s MonitorReceiver) Sendf(eventName string, msg string, args ...any) {
 	send(Event{
 		Ts:        time.Now(),
 		Event:     eventName,
@@ -152,7 +152,7 @@ func (s MonitorReceiver) Error(eventName string, msg string) {
 	s.Errorf(eventName, "%s", msg)
 }
 
-func (s MonitorReceiver) Errorf(eventName string, msg string, args ...interface{}) {
+func (s MonitorReceiver) Errorf(eventName string, msg string, args ...any) {
 	send(Event{
 		Ts:        time.Now(),
 		Event:     eventName,

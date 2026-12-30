@@ -10,7 +10,7 @@ import (
 	"github.com/block/blip/v2/sqlutil"
 )
 
-func DataSizeQuery(set map[string]string, def blip.CollectorHelp) (string, []interface{}, error) {
+func DataSizeQuery(set map[string]string, def blip.CollectorHelp) (string, []any, error) {
 	cols := ""
 	groupBy := ""
 	if val := set[OPT_TOTAL]; val == "only" {
@@ -26,12 +26,12 @@ func DataSizeQuery(set map[string]string, def blip.CollectorHelp) (string, []int
 		like = true
 	}
 
-	var params []interface{}
+	var params []any
 
 	where := ""
 	if include := set[OPT_INCLUDE]; include != "" {
 		o := strings.Split(include, ",")
-		params = make([]interface{}, 0, len(o))
+		params = make([]any, 0, len(o))
 
 		if like {
 			for i := range o {
@@ -49,7 +49,7 @@ func DataSizeQuery(set map[string]string, def blip.CollectorHelp) (string, []int
 			exclude = def.Options[OPT_EXCLUDE].Default
 		}
 		o := strings.Split(exclude, ",")
-		params = make([]interface{}, 0, len(o))
+		params = make([]any, 0, len(o))
 
 		if like {
 			for i := range o {

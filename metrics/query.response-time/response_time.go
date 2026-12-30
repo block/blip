@@ -163,7 +163,7 @@ LEVEL:
 
 		if truncateTimeout, ok := dom.Options[OPT_TRUNCATE_TIMEOUT]; ok && config.truncate {
 			if duration, err := time.ParseDuration(truncateTimeout); err != nil {
-				return nil, fmt.Errorf("Invalid truncate duration: %v", err)
+				return nil, fmt.Errorf("Invalid truncate duration: %w", err)
 			} else {
 				config.truncateTimeout = duration
 			}
@@ -262,7 +262,7 @@ func (c *ResponseTime) Collect(ctx context.Context, levelName string) ([]blip.Me
 				var quantile float64
 
 				if err := rows.Scan(&bNum, &btLow, &btHigh, &cb, &cbL, &quantile); err == nil {
-					sb.WriteString(fmt.Sprintf("%v|%v|%v|%v|%v|%v\n", bNum, btLow, btHigh, cb, cbL, quantile))
+					fmt.Fprintf(&sb, "%v|%v|%v|%v|%v|%v\n", bNum, btLow, btHigh, cb, cbL, quantile)
 				}
 			}
 			if err := rows.Err(); err != nil {

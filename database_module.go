@@ -28,7 +28,7 @@ const (
 // Blip interpolates string values but otherwise treats this map as opaque. A
 // module should use DecodeDatabaseConfig to strictly decode it into a typed
 // configuration before applying its defaults and validation.
-type ConfigDatabase map[string]interface{}
+type ConfigDatabase map[string]any
 
 // DatabaseModule validates configuration for one external database type.
 // Modules register before server boot. MySQL is built into Blip and does not
@@ -97,7 +97,7 @@ func registeredDatabaseModule(databaseType DatabaseType) (DatabaseModule, bool) 
 
 // DecodeDatabaseConfig strictly decodes opaque monitor database configuration
 // into a module-owned typed value.
-func DecodeDatabaseConfig(config ConfigDatabase, out interface{}) error {
+func DecodeDatabaseConfig(config ConfigDatabase, out any) error {
 	if nilInterface(out) {
 		return fmt.Errorf("database config output is nil")
 	}
@@ -111,13 +111,13 @@ func DecodeDatabaseConfig(config ConfigDatabase, out interface{}) error {
 	return nil
 }
 
-func nilInterface(value interface{}) bool {
+func nilInterface(value any) bool {
 	if value == nil {
 		return true
 	}
 	reflected := reflect.ValueOf(value)
 	switch reflected.Kind() {
-	case reflect.Chan, reflect.Func, reflect.Interface, reflect.Map, reflect.Ptr, reflect.Slice:
+	case reflect.Chan, reflect.Func, reflect.Interface, reflect.Map, reflect.Pointer, reflect.Slice:
 		return reflected.IsNil()
 	default:
 		return false
@@ -130,7 +130,7 @@ func (c ConfigDatabase) interpolate(interpolate func(string) string) {
 	}
 }
 
-func interpolateDatabaseConfigValue(value interface{}, interpolate func(string) string) interface{} {
+func interpolateDatabaseConfigValue(value any, interpolate func(string) string) any {
 	interpolated := interpolateDatabaseConfigReflect(reflect.ValueOf(value), interpolate)
 	if !interpolated.IsValid() {
 		return nil
@@ -194,7 +194,7 @@ func interpolateDatabaseConfigReflect(value reflect.Value, interpolate func(stri
 			result.Field(i).Set(interpolateDatabaseConfigReflect(value.Field(i), interpolate))
 		}
 		return result
-	case reflect.Ptr:
+	case reflect.Pointer:
 		if value.IsNil() {
 			return reflect.Zero(value.Type())
 		}

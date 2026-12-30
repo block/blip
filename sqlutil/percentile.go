@@ -15,7 +15,7 @@ func ParsePercentileStr(percentileStr string) (float64, error) {
 	s := strings.TrimLeft(strings.TrimSpace(percentileStr), "pP")
 	f, err := strconv.ParseFloat(s, 64)
 	if err != nil {
-		return 0, fmt.Errorf("error parsing '%s' ('%s') as float64: %s ", percentileStr, s, err)
+		return 0, fmt.Errorf("error parsing '%s' ('%s') as float64: %w ", percentileStr, s, err)
 	}
 
 	var percentile float64

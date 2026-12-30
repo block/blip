@@ -5,6 +5,7 @@ package sqlutil
 import (
 	"context"
 	"database/sql"
+	"errors"
 	"fmt"
 	"strconv"
 	"strings"
@@ -43,14 +44,14 @@ func Float64(s string) (float64, bool) {
 	return 0, false // failed
 }
 
-// DEPRECATED: Use interpolated queries instead
+// Deprecated: Use interpolated queries instead
 func CleanObjectName(o string) string {
 	o = strings.ReplaceAll(o, ";", "")
 	o = strings.ReplaceAll(o, "`", "")
 	return strings.TrimSpace(o) // must be last in case Replace make space
 }
 
-// DEPRECATED: Use strings.Split instead in conjunction with
+// Deprecated: Use strings.Split instead in conjunction with
 // interpolated queries.
 func ObjectList(csv string, quoteChar string) []string {
 	objs := strings.Split(csv, ",")
@@ -85,12 +86,12 @@ func MultiPlaceholderList(count int, tupleLength int) string {
 }
 
 // ToInterfaceArray converts a list of any type to a list of interface{}.
-func ToInterfaceArray[T any](list []T) []interface{} {
+func ToInterfaceArray[T any](list []T) []any {
 	if len(list) == 0 {
-		return []interface{}{}
+		return []any{}
 	}
 
-	result := make([]interface{}, 0, len(list))
+	result := make([]any, 0, len(list))
 	for _, value := range list {
 		result = append(result, value)
 	}
@@ -98,16 +99,17 @@ func ToInterfaceArray[T any](list []T) []interface{} {
 	return result
 }
 
-// DEPRECATED: Use interpolated queries instead
+// Deprecated: Use interpolated queries instead
 func INList(objs []string, quoteChar string) string {
 	if len(objs) == 0 {
 		return ""
 	}
-	in := quoteChar + CleanObjectName(objs[0]) + quoteChar
+	var in strings.Builder
+	in.WriteString(quoteChar + CleanObjectName(objs[0]) + quoteChar)
 	for i := range objs[1:] {
-		in += "," + quoteChar + CleanObjectName(objs[i+1]) + quoteChar
+		in.WriteString("," + quoteChar + CleanObjectName(objs[i+1]) + quoteChar)
 	}
-	return in
+	return in.String()
 }
 
 func SanitizeTable(table, db string) string {
@@ -182,7 +184,7 @@ func ReadOnly(err error) bool {
 	if !mysqlError {
 		return false
 	}
-	return myerr == my.ErrReadOnly
+	return errors.Is(myerr, my.ErrReadOnly)
 }
 
 // RowToMap converts a single row from query (or the last row) to a map of
@@ -223,7 +225,7 @@ func RowToTypedMap[T comparable](ctx context.Context, db *sql.DB, query string) 
 	}
 
 	// Scan() takes pointers, so scanArgs is a list of pointers to values
-	scanArgs := make([]interface{}, len(columns))
+	scanArgs := make([]any, len(columns))
 	values := make([]T, len(columns))
 	for i := range values {
 		scanArgs[i] = &values[i]

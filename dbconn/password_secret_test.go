@@ -53,6 +53,7 @@ func testPasswordSecretConfig(t *testing.T, secretString string) (aws.Config, fu
 
 	return aws.Config{
 		Credentials: credentials.NewStaticCredentialsProvider("access-key", "secret-key", ""),
+		//nolint:staticcheck // BaseEndpoint needs a newer AWS SDK
 		EndpointResolver: aws.EndpointResolverFunc(func(service, region string) (aws.Endpoint, error) {
 			return aws.Endpoint{URL: server.URL, SigningRegion: "us-east-1"}, nil
 		}),
@@ -177,6 +178,7 @@ func TestPasswordSecretCredentialFuncGetSecretError(t *testing.T) {
 	f := factory{
 		awsConfig: testAWSConfigFactory{cfg: aws.Config{
 			Credentials: credentials.NewStaticCredentialsProvider("access-key", "secret-key", ""),
+			//nolint:staticcheck // BaseEndpoint needs a newer AWS SDK
 			EndpointResolver: aws.EndpointResolverFunc(func(service, region string) (aws.Endpoint, error) {
 				return aws.Endpoint{URL: "http://127.0.0.1", SigningRegion: "us-east-1"}, nil
 			}),

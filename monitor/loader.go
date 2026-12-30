@@ -272,7 +272,7 @@ func (ml *Loader) Load(ctx context.Context) error {
 	if err != nil {
 		return err
 	}
-	if err := ml.waitStopped(ctx, stops, false); err != nil && err != ErrStopTimeout {
+	if err := ml.waitStopped(ctx, stops, false); err != nil && !errors.Is(err, ErrStopTimeout) {
 		return err // ctx ended; the repo is already updated
 	}
 	return nil
@@ -590,7 +590,7 @@ func (ml *Loader) loadFiles() ([]blip.ConfigMonitor, error) {
 		}
 		var cfg blip.ConfigMonitor
 		if err := yaml.Unmarshal(bytes, &cfg); err != nil {
-			return nil, fmt.Errorf("%s: invalid YAML: %s", file, err)
+			return nil, fmt.Errorf("%s: invalid YAML: %w", file, err)
 		}
 		mons = append(mons, cfg)
 		blip.Debug("loaded %s", file)

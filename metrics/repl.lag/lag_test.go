@@ -87,7 +87,7 @@ func TestCollectWithNoSource(t *testing.T) {
 		t.Error(err)
 	}
 	metrics, err := c.Collect(context.TODO(), "kpi")
-	assert.Equal(t, 1, len(metrics))
+	assert.Len(t, metrics, 1)
 	assert.NoError(t, err)
 }
 
@@ -119,7 +119,7 @@ func TestCollectWithAllSources(t *testing.T) {
 			t.Error(err)
 		}
 		metrics, _ := c.Collect(context.TODO(), "kpi")
-		assert.Equal(t, 0, len(metrics))
+		assert.Empty(t, metrics)
 	}
 }
 
@@ -357,7 +357,7 @@ func TestPrepareWritersAtDifferentLevels(t *testing.T) {
 	}
 	for _, tt := range tests {
 		t.Run(tt.fast+"/"+tt.slow, func(t *testing.T) {
-			for i := 0; i < 20; i++ {
+			for i := range 20 {
 				c := NewLag(unreachableDB(t))
 				readers := 0
 				c.newReader = func(heartbeat.BlipReaderArgs) heartbeat.Reader {
@@ -436,7 +436,7 @@ func TestPrepareAutoAndPFSOnMySQL80(t *testing.T) {
 	// Same as auto and blip in TestPrepareWritersAtDifferentLevels, but pfs
 	// needs MySQL
 	for _, writers := range [][2]string{{"auto", LAG_WRITER_PFS}, {LAG_WRITER_PFS, ""}} {
-		for i := 0; i < 20; i++ {
+		for i := range 20 {
 			c := NewLag(db)
 			plan := blipPlan("fast", "slow")
 			plan.Levels["fast"].Collect[DOMAIN].Options[OPT_WRITER] = writers[0]

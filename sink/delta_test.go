@@ -271,7 +271,7 @@ func TestDeltaSinkConcurrentSend(t *testing.T) {
 	sendAll := func(value float64) {
 		t.Helper()
 		var wg sync.WaitGroup
-		for i := 0; i < sends; i++ {
+		for i := range sends {
 			wg.Add(1)
 			go func(i int) {
 				defer wg.Done()

@@ -176,12 +176,10 @@ func TestMonitorConcurrentStartStop(t *testing.T) {
 
 	const goroutines, ops = 4, 100
 	var wg sync.WaitGroup
-	for g := 0; g < goroutines; g++ {
+	for g := range goroutines {
 		r := rand.New(rand.NewSource(int64(g)))
-		wg.Add(1)
-		go func() {
-			defer wg.Done()
-			for i := 0; i < ops; i++ {
+		wg.Go(func() {
+			for range ops {
 				if r.Intn(2) == 0 {
 					m.Start() // error if already running
 				} else {
@@ -189,7 +187,7 @@ func TestMonitorConcurrentStartStop(t *testing.T) {
 				}
 				time.Sleep(time.Duration(r.Intn(2000)) * time.Microsecond)
 			}
-		}()
+		})
 	}
 	wg.Wait()
 	m.Stop()

@@ -48,9 +48,9 @@ func setAnd(where strings.Builder) string {
 func setWhere(dom blip.Domain, subDomain string) (string, []any, error) {
 	// Initialize the where clause once if we need it
 	var where strings.Builder
-	var params []any = make([]any, 0)
-	var errorNum []any = make([]any, 0)
-	var errorName []any = make([]any, 0)
+	var params = make([]any, 0)
+	var errorNum = make([]any, 0)
+	var errorName = make([]any, 0)
 
 	if strings.ToLower(dom.Options[OPT_ALL]) != "yes" && len(dom.Metrics) > 0 {
 		var inCond, conj string
@@ -86,7 +86,7 @@ func setWhere(dom blip.Domain, subDomain string) (string, []any, error) {
 			params = append(params, errorName...)
 		}
 
-		where.WriteString(fmt.Sprintf(" (%s)", strings.Join(errorConditions, conj)))
+		fmt.Fprintf(&where, " (%s)", strings.Join(errorConditions, conj))
 	} else {
 		// Exclude NULL error numbers
 		where.WriteString(setAnd(where))
@@ -95,7 +95,7 @@ func setWhere(dom blip.Domain, subDomain string) (string, []any, error) {
 
 	// Handle include/exclude filters based on the collector type
 	var subWhere string
-	var subParams []any = make([]any, 0)
+	var subParams = make([]any, 0)
 
 	switch subDomain {
 	case SUB_DOMAIN_ACCOUNT:
@@ -125,7 +125,7 @@ func setWhere(dom blip.Domain, subDomain string) (string, []any, error) {
 
 func getAccountFilters(dom blip.Domain) (string, []any) {
 	var where strings.Builder
-	var params []any = []any{}
+	var params = []any{}
 	hasValidTokens := false
 	var conjunction, inOp string
 	onlyUser := []string{}
@@ -133,9 +133,9 @@ func getAccountFilters(dom blip.Domain) (string, []any) {
 	onlyAccount := [][]string{}
 
 	splitTokens := func(str string) {
-		tokens := strings.Split(str, ",")
+		tokens := strings.SplitSeq(str, ",")
 
-		for _, token := range tokens {
+		for token := range tokens {
 			parts := strings.Split(token, "@")
 			// Only process accounts that are in the format user@host.
 			// Wildcards are allowed for either user or host but not both.
@@ -200,18 +200,18 @@ func getAccountFilters(dom blip.Domain) (string, []any) {
 
 func getUserFilters(dom blip.Domain) (string, []any) {
 	var where strings.Builder
-	var params []any = []any{}
+	var params = []any{}
 
 	if include := dom.Options[OPT_INCLUDE]; include != "" {
 		where.WriteString(setAnd(where))
 		users := strings.Split(include, ",")
 
-		where.WriteString(fmt.Sprintf(" USER IN (%s)", sqlutil.PlaceholderList(len(users))))
+		fmt.Fprintf(&where, " USER IN (%s)", sqlutil.PlaceholderList(len(users)))
 		params = append(params, sqlutil.ToInterfaceArray(users)...)
 	} else if exclude := dom.Options[OPT_EXCLUDE]; exclude != "" {
 		where.WriteString(setAnd(where))
 		users := strings.Split(exclude, ",")
-		where.WriteString(fmt.Sprintf(" USER NOT IN (%s)", sqlutil.PlaceholderList(len(users))))
+		fmt.Fprintf(&where, " USER NOT IN (%s)", sqlutil.PlaceholderList(len(users)))
 		params = append(params, sqlutil.ToInterfaceArray(users)...)
 	} else {
 		// Exclude NULL users
@@ -224,18 +224,18 @@ func getUserFilters(dom blip.Domain) (string, []any) {
 
 func getHostFilters(dom blip.Domain) (string, []any) {
 	var where strings.Builder
-	var params []any = []any{}
+	var params = []any{}
 
 	if include := dom.Options[OPT_INCLUDE]; include != "" {
 		where.WriteString(setAnd(where))
 		hosts := strings.Split(include, ",")
 
-		where.WriteString(fmt.Sprintf(" HOST IN (%s)", sqlutil.PlaceholderList(len(hosts))))
+		fmt.Fprintf(&where, " HOST IN (%s)", sqlutil.PlaceholderList(len(hosts)))
 		params = append(params, sqlutil.ToInterfaceArray(hosts)...)
 	} else if exclude := dom.Options[OPT_EXCLUDE]; exclude != "" {
 		where.WriteString(setAnd(where))
 		hosts := strings.Split(exclude, ",")
-		where.WriteString(fmt.Sprintf(" HOST NOT IN (%s)", sqlutil.PlaceholderList(len(hosts))))
+		fmt.Fprintf(&where, " HOST NOT IN (%s)", sqlutil.PlaceholderList(len(hosts)))
 		params = append(params, sqlutil.ToInterfaceArray(hosts)...)
 	} else {
 		// Exclude NULL hosts
@@ -248,17 +248,17 @@ func getHostFilters(dom blip.Domain) (string, []any) {
 
 func getThreadFilters(dom blip.Domain) (string, []any) {
 	var where strings.Builder
-	var params []any = []any{}
+	var params = []any{}
 
 	if include := dom.Options[OPT_INCLUDE]; include != "" {
 		where.WriteString(setAnd(where))
 		threads := strings.Split(include, ",")
-		where.WriteString(fmt.Sprintf(" THREAD_ID IN (%s)", sqlutil.PlaceholderList(len(threads))))
+		fmt.Fprintf(&where, " THREAD_ID IN (%s)", sqlutil.PlaceholderList(len(threads)))
 		params = append(params, sqlutil.ToInterfaceArray(threads)...)
 	} else if exclude := dom.Options[OPT_EXCLUDE]; exclude != "" {
 		where.WriteString(setAnd(where))
 		threads := strings.Split(exclude, ",")
-		where.WriteString(fmt.Sprintf(" THREAD_ID NOT IN (%s)", sqlutil.PlaceholderList(len(threads))))
+		fmt.Fprintf(&where, " THREAD_ID NOT IN (%s)", sqlutil.PlaceholderList(len(threads)))
 		params = append(params, sqlutil.ToInterfaceArray(threads)...)
 	} else {
 		// Exclude NULL thread IDs

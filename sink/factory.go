@@ -69,12 +69,11 @@ var noop = noopSink{}
 // --------------------------------------------------------------------------
 
 func init() {
-	Register("datadog", f)
-	Register("chronosphere", f)
-	Register("signalfx", f)
-	Register("log", f)
-	Register("noop", f)
-	Register("prom-pushgateway", f)
+	for _, name := range []string{"datadog", "chronosphere", "signalfx", "log", "noop", "prom-pushgateway"} {
+		if err := Register(name, f); err != nil {
+			panic(err) // duplicate name in the list above
+		}
+	}
 }
 
 type repo struct {

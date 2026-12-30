@@ -23,7 +23,7 @@ func TestDataSizeQuery(t *testing.T) {
 		t.Errorf("got:\n%s\nexpect:\n%s\n", got, expect)
 	}
 
-	expectedParams := []interface{}{"mysql", "information_schema", "performance_schema", "sys"}
+	expectedParams := []any{"mysql", "information_schema", "performance_schema", "sys"}
 	if diff := deep.Equal(params, expectedParams); diff != nil {
 		t.Error(diff)
 	}
@@ -41,7 +41,7 @@ func TestDataSizeQuery(t *testing.T) {
 		t.Errorf("got:\n%s\nexpect:\n%s\n", got, expect)
 	}
 
-	expectedParams = []interface{}{"a", "b", "c"}
+	expectedParams = []any{"a", "b", "c"}
 	if diff := deep.Equal(params, expectedParams); diff != nil {
 		t.Error(diff)
 	}
@@ -59,7 +59,7 @@ func TestDataSizeQuery(t *testing.T) {
 		t.Errorf("got:\n%s\nexpect:\n%s\n", got, expect)
 	}
 
-	expectedParams = []interface{}{"foo", "bar"}
+	expectedParams = []any{"foo", "bar"}
 	if diff := deep.Equal(params, expectedParams); diff != nil {
 		t.Error(diff)
 	}
@@ -78,7 +78,7 @@ func TestDataSizeQuery(t *testing.T) {
 		t.Errorf("got:\n%s\nexpect:\n%s\n", got, expect)
 	}
 
-	expectedParams = []interface{}{"foo", "bar"}
+	expectedParams = []any{"foo", "bar"}
 	if diff := deep.Equal(params, expectedParams); diff != nil {
 		t.Error(diff)
 	}
@@ -97,7 +97,7 @@ func TestDataSizeQuery(t *testing.T) {
 		t.Errorf("got:\n%s\nexpect:\n%s\n", got, expect)
 	}
 
-	expectedParams = []interface{}{"foo", "bar"}
+	expectedParams = []any{"foo", "bar"}
 	if diff := deep.Equal(params, expectedParams); diff != nil {
 		t.Error(diff)
 	}
@@ -116,7 +116,7 @@ func TestDataSizeQuery(t *testing.T) {
 		t.Errorf("got:\n%s\nexpect:\n%s\n", got, expect)
 	}
 
-	expectedParams = []interface{}{"x", "y", "z"}
+	expectedParams = []any{"x", "y", "z"}
 	if diff := deep.Equal(params, expectedParams); diff != nil {
 		t.Error(diff)
 	}
@@ -134,7 +134,7 @@ func TestDataSizeQuery(t *testing.T) {
 		t.Errorf("got:\n%s\nexpect:\n%s\n", got, expect)
 	}
 
-	expectedParams = []interface{}{"mysql", "information_schema", "performance_schema", "sys"}
+	expectedParams = []any{"mysql", "information_schema", "performance_schema", "sys"}
 	if diff := deep.Equal(params, expectedParams); diff != nil {
 		t.Error(diff)
 	}

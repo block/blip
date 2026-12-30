@@ -31,7 +31,7 @@ func NewPolicy(s string) *Policy {
 		Metric: POLICY_METRIC_DROP,  // drop the metric,
 		Retry:  POLICY_RETRY_YES,    // and keep trying
 	}
-	for _, ap := range strings.Split(s, ",") {
+	for ap := range strings.SplitSeq(s, ",") {
 		switch ap {
 		case POLICY_REPORT_IGNORE, POLICY_REPORT_EVERY, POLICY_REPORT_ONCE:
 			p.Report = ap

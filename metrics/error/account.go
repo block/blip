@@ -82,7 +82,7 @@ func (t *ErrorAccount) Prepare(ctx context.Context, plan blip.Plan) (func(), err
 		if errOpts.truncateOnStartup {
 			err := t.truncate(ctx, level.Name)
 			if err != nil {
-				return nil, fmt.Errorf("failed to truncate table for %s on level %s: %v", t.Domain(), level.Name, err)
+				return nil, fmt.Errorf("failed to truncate table for %s on level %s: %w", t.Domain(), level.Name, err)
 			}
 		}
 	}
@@ -108,7 +108,7 @@ func (t *ErrorAccount) Collect(ctx context.Context, levelName string) ([]blip.Me
 		errorName string
 		user      string
 		host      string
-		total     map[account]float64 = make(map[account]float64)
+		total     = make(map[account]float64)
 	)
 
 	for rows.Next() {

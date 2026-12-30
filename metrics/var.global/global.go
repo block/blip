@@ -27,10 +27,10 @@ const (
 type Global struct {
 	db *sql.DB
 	// --
-	metrics  map[string][]string      // keyed on level
-	queryIn  map[string]string        // keyed on level
-	paramsIn map[string][]interface{} // keyed on level
-	sourceIn map[string]string        // keyed on level
+	metrics  map[string][]string // keyed on level
+	queryIn  map[string]string   // keyed on level
+	paramsIn map[string][]any    // keyed on level
+	sourceIn map[string]string   // keyed on level
 }
 
 var _ blip.Collector = &Global{}
@@ -40,7 +40,7 @@ func NewGlobal(db *sql.DB) *Global {
 		db:       db,
 		metrics:  map[string][]string{},
 		queryIn:  make(map[string]string),
-		paramsIn: make(map[string][]interface{}),
+		paramsIn: make(map[string][]any),
 		sourceIn: make(map[string]string),
 	}
 }
@@ -160,7 +160,7 @@ func (c *Global) prepareLevel(levelName string, metrics []string, options map[st
 	if err = c.prepareSHOW(levelName, false); err == nil {
 		return nil
 	}
-	return fmt.Errorf("auto source failed, last error: %s", err)
+	return fmt.Errorf("auto source failed, last error: %w", err)
 }
 
 func (c *Global) prepareSELECT(levelName string) error {
@@ -173,7 +173,7 @@ func (c *Global) prepareSELECT(levelName string) error {
 
 	c.queryIn[levelName] = fmt.Sprintf("SELECT CONCAT_WS(',', %s) v", globalMetricString)
 	c.sourceIn[levelName] = SOURCE_SELECT
-	c.paramsIn[levelName] = []interface{}{}
+	c.paramsIn[levelName] = []any{}
 
 	// Try collecting, discard metrics
 	_, err := c.collectSELECT(context.TODO(), levelName)
@@ -195,9 +195,9 @@ func (c *Global) preparePFS(levelName string) error {
 
 func (c *Global) prepareSHOW(levelName string, all bool) error {
 	var query string
-	var params []interface{}
+	var params []any
 	if all {
-		params = []interface{}{}
+		params = []any{}
 		query = "SHOW GLOBAL VARIABLES"
 	} else {
 		params = sqlutil.ToInterfaceArray(c.metrics[levelName])

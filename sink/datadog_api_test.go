@@ -105,7 +105,7 @@ func testMetricSeries(count int) []datadogV2.MetricSeries {
 			Type:   datadogV2.METRICINTAKETYPE_GAUGE.Ptr(),
 			Points: []datadogV2.MetricPoint{{
 				Timestamp: datadog.PtrInt64(1_700_000_000),
-				Value:     datadog.PtrFloat64(float64(i)),
+				Value:     new(float64(i)),
 			}},
 			Tags: []string{
 				fmt.Sprintf("table:table_%04d", i),
@@ -178,7 +178,7 @@ func TestDatadog413FallbackHalvesAndPersistsLimit(t *testing.T) {
 	sender := newTestDatadogSender(intake)
 	require.NoError(t, sender.sendAPI(context.Background(), series, testMetricsMetadata()))
 
-	require.Greater(t, intake.rejected, 0)
+	require.Positive(t, intake.rejected)
 	require.Len(t, intake.acceptedSeries, len(series))
 	require.Less(t, sender.maxSeriesPerRequest.Load(), int64(len(series)))
 	require.Greater(t, intake.requests, intake.rejected)
@@ -235,7 +235,7 @@ func TestDatadogRetryCheckpointDoesNotResendAcknowledgedPayload(t *testing.T) {
 
 	require.NoError(t, retry.Send(context.Background(), getBlipMetrics(metricCount, blip.GAUGE, 1, false)))
 	require.Greater(t, submitter.calls, 3, "test data must span at least three chunks")
-	require.Equal(t, metricCount, len(submitter.acceptedNames))
+	require.Len(t, submitter.acceptedNames, metricCount)
 	for name, count := range submitter.acceptedNames {
 		require.Equalf(t, 1, count, "acknowledged metric %s was submitted more than once", name)
 	}

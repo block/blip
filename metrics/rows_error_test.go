@@ -6,6 +6,7 @@ import (
 	"context"
 	"database/sql/driver"
 	"errors"
+	"slices"
 	"testing"
 	"time"
 
@@ -64,55 +65,74 @@ func TestCollectReturnsRowError(t *testing.T) {
 // TestCollectPartialRead verifies that a collector returns no metrics when a
 // read fails after it returned a row. If the collector truncates its table,
 // the failed read skips that, so the next sample covers two intervals and the
-// truncate error policy must drop it. Else, it looks like a one-interval delta.
+// truncate error policy must drop or zero it. Else, it looks like a
+// one-interval delta.
 func TestCollectPartialRead(t *testing.T) {
-	truncate := map[string]string{"truncate-table": "yes"}
-	tests := []struct {
-		domain  string
-		options map[string]string
-		row     []driver.Value
-	}{
-		{"error.account", truncate, []driver.Value{int64(1), "1064", "ER_PARSE_ERROR", "user", "host"}},
-		{"error.global", truncate, []driver.Value{int64(1), "1064", "ER_PARSE_ERROR"}},
-		{"error.host", truncate, []driver.Value{int64(1), "1064", "ER_PARSE_ERROR", "host"}},
-		{"error.thread", truncate, []driver.Value{int64(1), "1064", "ER_PARSE_ERROR", "thread"}},
-		{"error.user", truncate, []driver.Value{int64(1), "1064", "ER_PARSE_ERROR", "user"}},
-		{"stmt.schema", nil, []driver.Value{"db1", 1.0}},
+	truncate := blip.Domain{Options: map[string]string{"truncate-table": "yes"}}
+	truncateZero := blip.Domain{
+		Options: map[string]string{"truncate-table": "yes"},
+		Errors:  map[string]string{"truncate-timeout": "report,zero,retry"},
 	}
+	asIs := func(m []blip.MetricValue) []blip.MetricValue { return m }
+	drop := func([]blip.MetricValue) []blip.MetricValue { return nil }
+	zero := func(m []blip.MetricValue) []blip.MetricValue {
+		m = slices.Clone(m)
+		for i := range m {
+			m[i].Value = 0
+		}
+		return m
+	}
+
+	type test struct {
+		name   string
+		domain blip.Domain
+		row    []driver.Value
+		next   func([]blip.MetricValue) []blip.MetricValue // sample after the failed read
+	}
+	tests := []test{
+		{"stmt.schema", blip.Domain{Metrics: []string{"count_star"}}, []driver.Value{"db1", 1.0}, asIs},
+	}
+	for name, groups := range map[string][]driver.Value{
+		"error.account": {"user", "host"},
+		"error.global":  {},
+		"error.host":    {"host"},
+		"error.thread":  {"thread"},
+		"error.user":    {"user"},
+	} {
+		row := append([]driver.Value{int64(1), "1064", "ER_PARSE_ERROR"}, groups...)
+		tests = append(tests, test{name, truncate, row, drop}, test{name, truncateZero, row, zero})
+	}
+
 	for _, tt := range tests {
-		t.Run(tt.domain, func(t *testing.T) {
+		t.Run(tt.name+" "+tt.domain.Errors["truncate-timeout"], func(t *testing.T) {
 			var readErr error
 			db := mock.RowDB(&readErr, tt.row...)
 			defer db.Close()
-			c, err := metrics.Make(tt.domain, blip.CollectorFactoryArgs{DB: db, MonitorId: "m1"})
+			c, err := metrics.Make(tt.name, blip.CollectorFactoryArgs{DB: db, MonitorId: "m1"})
 			require.NoError(t, err)
-			domain := blip.Domain{Name: tt.domain, Options: tt.options}
-			if tt.domain == "stmt.schema" {
-				domain.Metrics = []string{"count_star"}
-			}
+			tt.domain.Name = tt.name
 			_, err = c.Prepare(t.Context(), blip.Plan{Levels: map[string]blip.Level{
-				"level": {Name: "level", Collect: map[string]blip.Domain{tt.domain: domain}},
+				"level": {Name: "level", Collect: map[string]blip.Domain{tt.name: tt.domain}},
 			}})
 			require.NoError(t, err)
 
-			got, err := c.Collect(t.Context(), "level")
+			first, err := c.Collect(t.Context(), "level")
 			require.NoError(t, err)
-			require.NotEmpty(t, got)
+			require.NotEmpty(t, first)
 
 			readErr = errors.New("lost connection")
-			got, err = c.Collect(t.Context(), "level")
+			got, err := c.Collect(t.Context(), "level")
 			require.ErrorIs(t, err, readErr)
 			assert.Empty(t, got)
 
 			readErr = nil
 			got, err = c.Collect(t.Context(), "level")
 			require.NoError(t, err)
-			if tt.options != nil {
-				assert.Empty(t, got, "sample that covers two intervals")
-				got, err = c.Collect(t.Context(), "level")
-				require.NoError(t, err)
-			}
-			assert.NotEmpty(t, got)
+			assert.Equal(t, tt.next(first), got, "first sample after the failed read")
+
+			got, err = c.Collect(t.Context(), "level")
+			require.NoError(t, err)
+			assert.Equal(t, first, got, "second sample after the failed read")
 		})
 	}
 }

@@ -22,6 +22,8 @@ func TestTruncateErrorZero(t *testing.T) {
 			Name:  "Metric1",
 			Type:  blip.CUMULATIVE_COUNTER,
 			Value: 2.0,
+			Group: map[string]string{"db": "db1"},
+			Meta:  map[string]string{"k": "v"},
 		},
 		{
 			Name:  "Metric2",
@@ -34,6 +36,8 @@ func TestTruncateErrorZero(t *testing.T) {
 			Name:  "Metric1",
 			Type:  blip.CUMULATIVE_COUNTER,
 			Value: 0.0,
+			Group: map[string]string{"db": "db1"},
+			Meta:  map[string]string{"k": "v"},
 		},
 		{
 			Name:  "Metric2",
@@ -219,6 +223,8 @@ func TestTruncateErrorSkipTruncate(t *testing.T) {
 			Name:  "Metric1",
 			Type:  blip.DELTA_COUNTER,
 			Value: 2.0,
+			Group: map[string]string{"db": "db1"},
+			Meta:  map[string]string{"k": "v"},
 		},
 	}
 	zeroMetrics := []blip.MetricValue{
@@ -226,6 +232,8 @@ func TestTruncateErrorSkipTruncate(t *testing.T) {
 			Name:  "Metric1",
 			Type:  blip.DELTA_COUNTER,
 			Value: 0.0,
+			Group: map[string]string{"db": "db1"},
+			Meta:  map[string]string{"k": "v"},
 		},
 	}
 

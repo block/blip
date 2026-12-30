@@ -5,7 +5,7 @@ package dbconn
 import (
 	"strings"
 
-	"github.com/go-ini/ini"
+	"gopkg.in/ini.v1"
 
 	"github.com/block/blip/v2"
 )

@@ -3,7 +3,8 @@ package main
 import (
 	"encoding/json"
 	"fmt"
-	"log"
+	"log/slog"
+	"os"
 
 	"github.com/block/blip/v2/event"
 	"github.com/block/blip/v2/server"
@@ -26,9 +27,11 @@ func main() {
 	// Create, boot, and run the custom Blip server
 	s := server.Server{}
 	if err := s.Boot(server.Defaults()); err != nil {
-		log.Fatalf("server.Boot failed: %s", err)
+		slog.Error("server.Boot failed", "error", err)
+		os.Exit(1)
 	}
 	if err := s.Run(server.ControlChans()); err != nil { // blocking
-		log.Fatalf("server.Run failed: %s", err)
+		slog.Error("server.Run failed", "error", err)
+		os.Exit(1)
 	}
 }

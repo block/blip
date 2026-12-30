@@ -186,7 +186,7 @@ func (ml *Loader) StartMonitors() {
 		status.Blip("monitor-loader", "starting %s", m.monitor.MonitorId())
 		if _, err := ml.start(m); err != nil {
 			// @todo event
-			blip.Debug(err.Error()) // shouldn't happen
+			blip.Debug("%s", err) // shouldn't happen
 		}
 		time.Sleep(w)
 	}

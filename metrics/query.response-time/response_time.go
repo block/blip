@@ -270,7 +270,7 @@ func (c *ResponseTime) Collect(ctx context.Context, levelName string) ([]blip.Me
 			}
 		}
 
-		blip.Debug(sb.String())
+		blip.Debug("%s", sb.String())
 	}
 
 	if c.atLevel[levelName].truncate {

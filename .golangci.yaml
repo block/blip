@@ -24,6 +24,8 @@ linters:
               desc: archived; use go.yaml.in/yaml/v2
             - pkg: go.yaml.in/yaml/v3
               desc: use v2, because v3 rejects duplicate keys in plan files and decodes nested maps to another type
+            - pkg: log$
+              desc: use log/slog
     exhaustive:
       default-signifies-exhaustive: true
     gocritic:

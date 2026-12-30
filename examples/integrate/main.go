@@ -3,7 +3,8 @@ package main
 import (
 	"context"
 	"database/sql"
-	"log"
+	"log/slog"
+	"os"
 	"time"
 
 	"github.com/block/blip/v2"
@@ -39,10 +40,12 @@ func main() {
 	// Create, boot, and run the customized Blip server
 	s := server.Server{}
 	if err := s.Boot(env, plugins, factories); err != nil {
-		log.Fatalf("server.Boot failed: %s", err)
+		slog.Error("server.Boot failed", "error", err)
+		os.Exit(1)
 	}
 	if err := s.Run(server.ControlChans()); err != nil { // blocking
-		log.Fatalf("server.Run failed: %s", err)
+		slog.Error("server.Run failed", "error", err)
+		os.Exit(1)
 	}
 }
 

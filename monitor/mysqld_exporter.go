@@ -84,7 +84,7 @@ func (e Exporter) Collect(ch chan<- prometheus.Metric) {
 	e.Lock()
 	if !e.prepared {
 		if err := e.engine.Prepare(ctx, e.plan, noop, noop); err != nil {
-			blip.Debug(err.Error())
+			blip.Debug("%s", err)
 			e.Unlock()
 			return
 		}

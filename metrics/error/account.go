@@ -134,6 +134,9 @@ func (t *ErrorAccount) Collect(ctx context.Context, levelName string) ([]blip.Me
 		}
 		total[accountKey] += float64(errors)
 	}
+	if err := rows.Err(); err != nil {
+		return nil, err
+	}
 
 	if o.emitTotal {
 		for account, value := range total {

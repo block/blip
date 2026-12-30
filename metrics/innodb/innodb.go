@@ -155,6 +155,9 @@ func (c *InnoDB) Collect(ctx context.Context, levelName string) ([]blip.MetricVa
 
 		metrics = append(metrics, m)
 	}
+	if err := rows.Err(); err != nil {
+		return nil, err
+	}
 
 	return metrics, nil
 }

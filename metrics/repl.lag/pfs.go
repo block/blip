@@ -5,7 +5,6 @@ package repllag
 import (
 	"context"
 	"fmt"
-	"log"
 	"math"
 	"strconv"
 	"strings"
@@ -92,24 +91,27 @@ func (c *Lag) collectPFS(ctx context.Context, levelName string) ([]blip.MetricVa
 		return defaultLag, nil
 	}
 
-	rows, err := c.db.QueryContext(context.Background(), mySQL8LagQuery)
+	rows, err := c.db.QueryContext(ctx, mySQL8LagQuery)
 	if err != nil {
 		return nil, fmt.Errorf("could not check replication lag, check that the host is a MySQL 8.0 replica, and that performance_schema is enabled. Err: %w", err)
 	}
+	defer rows.Close()
 
 	// Group workers by channel name
 	channels := map[string][]worker{}
 	for rows.Next() {
 		w := worker{}
 		if err := rows.Scan(&w.channel, &w.lastQueuedTrx, &w.ioThd, &w.sqlThd, &w.lastProcTrx, &w.id, &w.lastAppliedTrx, &w.now, &w.lastAppliedTs, &w.lastAppliedLag, &w.applyingTs); err != nil {
-			log.Fatal(err)
+			return nil, err
 		}
 		if _, ok := channels[w.channel]; !ok { // new channel
 			channels[w.channel] = []worker{}
 		}
 		channels[w.channel] = append(channels[w.channel], w)
 	}
-	rows.Close()
+	if err := rows.Err(); err != nil {
+		return nil, err
+	}
 
 	var lagMetrics []blip.MetricValue
 	// collect lag per channel

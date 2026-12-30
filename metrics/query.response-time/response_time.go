@@ -265,6 +265,9 @@ func (c *ResponseTime) Collect(ctx context.Context, levelName string) ([]blip.Me
 					sb.WriteString(fmt.Sprintf("%v|%v|%v|%v|%v|%v\n", bNum, btLow, btHigh, cb, cbL, quantile))
 				}
 			}
+			if err := rows.Err(); err != nil {
+				blip.Debug("error reading histogram: %s", err)
+			}
 		}
 
 		blip.Debug(sb.String())

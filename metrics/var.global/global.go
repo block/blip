@@ -244,6 +244,9 @@ func (c *Global) collectSELECT(ctx context.Context, levelName string) ([]blip.Me
 			}
 		}
 	}
+	if err := rows.Err(); err != nil {
+		return nil, err
+	}
 
 	return metrics, nil
 }
@@ -276,6 +279,9 @@ func (c *Global) collectRows(ctx context.Context, levelName string) ([]blip.Metr
 		}
 
 		metrics = append(metrics, m)
+	}
+	if err := rows.Err(); err != nil {
+		return nil, err
 	}
 
 	return metrics, err

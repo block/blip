@@ -128,6 +128,9 @@ func (t *ErrorHost) Collect(ctx context.Context, levelName string) ([]blip.Metri
 		}
 		total[host] += float64(errors)
 	}
+	if err := rows.Err(); err != nil {
+		return nil, err
+	}
 
 	if o.emitTotal {
 		for host, value := range total {

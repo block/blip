@@ -151,6 +151,9 @@ func (t *Table) Collect(ctx context.Context, levelName string) ([]blip.MetricVal
 		total += m.Value
 		metrics = append(metrics, m)
 	}
+	if err := rows.Err(); err != nil {
+		return nil, err
+	}
 
 	if t.total[levelName] {
 		metrics = append(metrics, blip.MetricValue{

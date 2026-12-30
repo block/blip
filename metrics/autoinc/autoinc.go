@@ -159,6 +159,9 @@ func (t *AutoInc) Collect(ctx context.Context, levelName string) ([]blip.MetricV
 		}
 		metrics = append(metrics, m)
 	}
+	if err := rows.Err(); err != nil {
+		return nil, err
+	}
 
 	return metrics, err
 }

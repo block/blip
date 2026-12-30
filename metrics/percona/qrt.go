@@ -204,6 +204,9 @@ func (c *QRT) Collect(ctx context.Context, levelName string) ([]blip.MetricValue
 
 		buckets = append(buckets, QRTBucket{Time: validatedTime, Count: count, Total: validatedTotal})
 	}
+	if err := rows.Err(); err != nil {
+		return nil, err
+	}
 
 	h := NewQRTHistogram(buckets)
 

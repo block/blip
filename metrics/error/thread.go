@@ -128,6 +128,9 @@ func (t *ErrorThread) Collect(ctx context.Context, levelName string) ([]blip.Met
 		}
 		total[thread] += float64(errors)
 	}
+	if err := rows.Err(); err != nil {
+		return nil, err
+	}
 
 	if o.emitTotal {
 		for thread, value := range total {

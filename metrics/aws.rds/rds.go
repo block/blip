@@ -43,7 +43,7 @@ var (
 // we collect at max resolution for CloudWatch Metrics: 1 minute. We check the
 // sample size and warn if there's >1. So whereas the API call is supposed to
 // return statitical values, we're actually getting the raw per-minute data points,
-// and we let SignalFx do aggregation/stats.
+// and we let the metrics store do aggregation/stats.
 
 // RDS collects basic RDS metrics: https://docs.aws.amazon.com/AmazonRDS/latest/UserGuide/MonitoringOverview.html#rds-metrics
 // Enhanced metrics are not collected yet because they're actually logged to
@@ -150,7 +150,7 @@ func (m *RDS) Collect(ctx context.Context, levelName string) ([]blip.MetricValue
 	// data points. When there's 2 (which is very common), we us only the latest.
 	// And to make things extra fun, CPUUtilization usually returns an older
 	// timestamp, e.g. other metrics report at 00:01 but CPUUtilization reports
-	// at 00:00. This means we have to send two sets of sfx.Metrics per report
+	// at 00:00. This means we have to send two sets of blip.Metrics per report
 	// interval, so this map tracks each unique timestamp.
 
 	input, ok := m.atLevel[levelName]

@@ -687,11 +687,11 @@ tags:
 ```
 
 Blip calls these "tags", but each sink might have a different term for the same concept.
-For example, with SignalFx these are called "dimensions".
+For example, with Prometheus these are called "labels".
 But the concept is the same: metadata (usually string key-value pairs) attached to metrics that describe or annotate the metrics for grouping, aggregation, or filtering when display in graphs/charts.
 
 The [default sinks]({{< ref "/sinks" >}}) automatically send all tags with metrics.
-For example, the [`signalfx` sink]({{< ref "/sinks/signalfx" >}}) sends all tags as SignalFx dimensions.
+For example, the [`datadog` sink]({{< ref "/sinks/datadog" >}}) sends all tags as Datadog tags.
 
 ### tls
 

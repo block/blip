@@ -69,7 +69,7 @@ var noop = noopSink{}
 // --------------------------------------------------------------------------
 
 func init() {
-	for _, name := range []string{"datadog", "chronosphere", "signalfx", "log", "noop", "prom-pushgateway"} {
+	for _, name := range []string{"datadog", "chronosphere", "log", "noop", "prom-pushgateway"} {
 		if err := Register(name, f); err != nil {
 			panic(err) // duplicate name in the list above
 		}
@@ -145,15 +145,6 @@ func (f *factory) Make(args blip.SinkFactoryArgs) (blip.Sink, error) {
 	switch args.SinkName {
 	case "chronosphere":
 		retryArgs.Sink, err = NewChronosphere(args.MonitorId, sinkOpts, args.Tags)
-	case "signalfx":
-		httpClient, err := f.HTTPClient.MakeForSink("signalfx", args.MonitorId, sinkOpts, args.Tags)
-		if err != nil {
-			return nil, err
-		}
-		retryArgs.Sink, err = NewSignalFx(args.MonitorId, sinkOpts, args.Tags, httpClient)
-		if err != nil {
-			return nil, err
-		}
 	case "datadog":
 		httpClient, err := f.HTTPClient.MakeForSink("datadog", args.MonitorId, sinkOpts, args.Tags)
 		if err != nil {

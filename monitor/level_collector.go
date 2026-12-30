@@ -276,7 +276,7 @@ func (c *lco) Run(stopChan, doneChan chan struct{}) error {
 			return nil
 		default: // no
 		}
-		s = s + te
+		s += te
 
 		// Count ticks dropped while the previous iteration was blocked, usually
 		// by a slow collection. Run doesn't catch up on dropped ticks, so each one
@@ -349,7 +349,7 @@ func (c *lco) collect(ctx context.Context, interval uint, levelName string, star
 			status.Monitor(c.monitorId, status.LEVEL_COLLECT, "%s/%s/%d: stopped; metrics dropped", c.plan.Name, levelName, interval)
 			return
 		}
-		status.Monitor(c.monitorId, status.LEVEL_COLLECT, "%s/%s/%d: collected in %s", c.plan.Name, levelName, interval, time.Now().Sub(startTime))
+		status.Monitor(c.monitorId, status.LEVEL_COLLECT, "%s/%s/%d: collected in %s", c.plan.Name, levelName, interval, time.Since(startTime))
 	}()
 
 	// **************************************************************

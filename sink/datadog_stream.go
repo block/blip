@@ -11,7 +11,6 @@ import (
 	"strings"
 	"time"
 
-	"github.com/DataDog/datadog-api-client-go/v2/api/datadog"
 	"github.com/DataDog/datadog-api-client-go/v2/api/datadogV2"
 
 	"github.com/block/blip/v2"
@@ -175,10 +174,7 @@ func (s *Datadog) SendWithCheckpoint(ctx context.Context, metrics *blip.Metrics,
 					payload.seriesCount, attempt, payload.uncompressedBytes, payload.compressedBytes, submitErr)
 			}
 
-			maxSeries = payload.seriesCount / 2
-			if maxSeries < 1 {
-				maxSeries = 1
-			}
+			maxSeries = max(payload.seriesCount/2, 1)
 			s.reduceMaxSeriesPerRequest(maxSeries)
 
 			prepareStart = time.Now()
@@ -317,8 +313,8 @@ func (s *Datadog) datadogMetricSeries(metrics *blip.Metrics, domain string, valu
 		Metric: name,
 		Type:   metricType,
 		Points: []datadogV2.MetricPoint{{
-			Value:     datadog.PtrFloat64(value.Value),
-			Timestamp: datadog.PtrInt64(timestamp),
+			Value:     new(value.Value),
+			Timestamp: new(timestamp),
 		}},
 		Tags:      tags,
 		Resources: s.resources,

@@ -169,7 +169,7 @@ func prepare(dom blip.Domain, subdomain, baseQuery, groupBy string) (*errorLevel
 
 	if truncateTimeout, ok := dom.Options[OPT_TRUNCATE_TIMEOUT]; ok && errOpts.truncate {
 		if duration, err := time.ParseDuration(truncateTimeout); err != nil {
-			return nil, fmt.Errorf("invalid truncate duration: %v", err)
+			return nil, fmt.Errorf("invalid truncate duration: %w", err)
 		} else {
 			errOpts.truncateTimeout = duration
 		}

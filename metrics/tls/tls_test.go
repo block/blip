@@ -19,7 +19,7 @@ import (
 
 type queryResult struct {
 	query string
-	args  []interface{}
+	args  []any
 	value string
 	err   error
 }
@@ -30,7 +30,7 @@ type fakeQueryRows struct {
 	n       int
 }
 
-func (f *fakeQueryRows) queryRow(ctx context.Context, query string, args ...interface{}) rowScanner {
+func (f *fakeQueryRows) queryRow(ctx context.Context, query string, args ...any) rowScanner {
 	f.t.Helper()
 	if f.n >= len(f.results) {
 		f.t.Fatalf("unexpected query %q with args %v", query, args)
@@ -59,7 +59,7 @@ type fakeRow struct {
 	err   error
 }
 
-func (r fakeRow) Scan(dest ...interface{}) error {
+func (r fakeRow) Scan(dest ...any) error {
 	if r.err != nil {
 		return r.err
 	}
@@ -94,8 +94,8 @@ func TestCollectFromTLSChannelStatus(t *testing.T) {
 	fake := &fakeQueryRows{
 		t: t,
 		results: []queryResult{
-			{query: tlsChannelStatusQuery, args: []interface{}{"mysql_main", "Enabled"}, value: "Yes"},
-			{query: tlsChannelStatusQuery, args: []interface{}{"mysql_main", "Enabled"}, value: "No"},
+			{query: tlsChannelStatusQuery, args: []any{"mysql_main", "Enabled"}, value: "Yes"},
+			{query: tlsChannelStatusQuery, args: []any{"mysql_main", "Enabled"}, value: "No"},
 		},
 	}
 	c := &TLS{queryRow: fake.queryRow}
@@ -119,7 +119,7 @@ func TestCollectFallsBackWhenTLSChannelStatusDoesNotExist(t *testing.T) {
 		results: []queryResult{
 			{
 				query: tlsChannelStatusQuery,
-				args:  []interface{}{"mysql_main", "Enabled"},
+				args:  []any{"mysql_main", "Enabled"},
 				err:   &mysql.MySQLError{Number: 1146, Message: "table does not exist"},
 			},
 			{query: haveSSLQuery, value: "YES"},
@@ -147,7 +147,7 @@ func TestCollectFallsBackWhenTLSChannelStatusRowIsAbsent(t *testing.T) {
 		results: []queryResult{
 			{
 				query: tlsChannelStatusQuery,
-				args:  []interface{}{"mysql_main", "Enabled"},
+				args:  []any{"mysql_main", "Enabled"},
 				err:   sql.ErrNoRows,
 			},
 			{query: haveSSLQuery, value: "YES"},
@@ -175,7 +175,7 @@ func TestCollectFallsBackWhenTLSChannelStatusAccessIsDenied(t *testing.T) {
 		results: []queryResult{
 			{
 				query: tlsChannelStatusQuery,
-				args:  []interface{}{"mysql_main", "Enabled"},
+				args:  []any{"mysql_main", "Enabled"},
 				err:   &mysql.MySQLError{Number: 1142, Message: "SELECT command denied"},
 			},
 			{query: haveSSLQuery, value: "YES"},
@@ -203,7 +203,7 @@ func TestPrepareReportsRequiredTLSChannelStatusAccess(t *testing.T) {
 		results: []queryResult{
 			{
 				query: tlsChannelStatusQuery,
-				args:  []interface{}{"mysql_main", "Enabled"},
+				args:  []any{"mysql_main", "Enabled"},
 				err:   &mysql.MySQLError{Number: 1142, Message: "SELECT command denied"},
 			},
 			{
@@ -230,7 +230,7 @@ func TestPrepareDoesNotHideTLSChannelStatusErrors(t *testing.T) {
 		results: []queryResult{
 			{
 				query: tlsChannelStatusQuery,
-				args:  []interface{}{"mysql_main", "Enabled"},
+				args:  []any{"mysql_main", "Enabled"},
 				err:   errors.New("access denied"),
 			},
 		},

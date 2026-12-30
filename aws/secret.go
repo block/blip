@@ -25,13 +25,13 @@ func NewSecret(name string, cfg aws.Config) Secret {
 	}
 }
 
-func (s Secret) GetSecret(ctx context.Context) (map[string]interface{}, error) {
+func (s Secret) GetSecret(ctx context.Context) (map[string]any, error) {
 	payload, err := s.GetSecretPayload(ctx)
 	if err != nil {
 		return nil, err
 	}
 
-	var v map[string]interface{}
+	var v map[string]any
 	if err := json.Unmarshal(payload, &v); err != nil {
 		return nil, fmt.Errorf("cannot decode secret string as map[string]interface{}: %w", err)
 	}

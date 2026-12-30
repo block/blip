@@ -231,7 +231,7 @@ func (c *QRT) Collect(ctx context.Context, levelName string) ([]blip.MetricValue
 	}
 
 	if c.atLevel[levelName].flush {
-		_, err = c.db.Exec(flushQuery)
+		_, err = c.db.ExecContext(ctx, flushQuery)
 		if err != nil {
 			return nil, err
 		}

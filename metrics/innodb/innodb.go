@@ -44,7 +44,7 @@ const (
 type InnoDB struct {
 	db     *sql.DB
 	query  map[string]string
-	params map[string][]interface{}
+	params map[string][]any
 }
 
 var _ blip.Collector = &InnoDB{}
@@ -53,7 +53,7 @@ func NewInnoDB(db *sql.DB) *InnoDB {
 	return &InnoDB{
 		db:     db,
 		query:  map[string]string{},
-		params: map[string][]interface{}{},
+		params: map[string][]any{},
 	}
 }
 
@@ -97,10 +97,10 @@ LEVEL:
 		switch all {
 		case "all":
 			c.query[level.Name] = baseQuery
-			c.params[level.Name] = []interface{}{}
+			c.params[level.Name] = []any{}
 		case "enabled":
 			c.query[level.Name] = baseQuery + " WHERE status='enabled'"
-			c.params[level.Name] = []interface{}{}
+			c.params[level.Name] = []any{}
 		default:
 			c.query[level.Name] = baseQuery + " WHERE name IN (" + sqlutil.PlaceholderList(len(dom.Metrics)) + ")"
 			c.params[level.Name] = sqlutil.ToInterfaceArray(dom.Metrics)

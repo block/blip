@@ -4,7 +4,9 @@ package metrics
 
 import (
 	"fmt"
+	"slices"
 	"sort"
+	"strings"
 	"sync"
 
 	"github.com/block/blip/v2"
@@ -93,9 +95,7 @@ func normalizeDatabaseTypes(domain string, databaseTypes []blip.DatabaseType) ([
 	if seen[blip.DatabaseTypeAny] && len(normalized) != 1 {
 		return nil, fmt.Errorf("collector %s declares database-neutral compatibility with specific database types", domain)
 	}
-	sort.Slice(normalized, func(i, j int) bool {
-		return normalized[i] < normalized[j]
-	})
+	slices.Sort(normalized)
 	return normalized, nil
 }
 
@@ -211,13 +211,12 @@ func PrintDomains() string {
 	sort.Strings(domains)
 	r.Unlock()
 
-	out := ""
+	var out strings.Builder
 	for _, domain := range domains {
 		mc, _ := Make(domain, blip.CollectorFactoryArgs{Validate: true})
 		help := mc.Help()
-		out += fmt.Sprintf("%s\n\t%s\n\n",
-			help.Domain, help.Description,
-		)
+		fmt.Fprintf(&out, "%s\n\t%s\n\n",
+			help.Domain, help.Description)
 
 		// Options block
 		opts := make([]string, 0, len(help.Options))
@@ -225,13 +224,13 @@ func PrintDomains() string {
 			opts = append(opts, o)
 		}
 		if len(opts) > 0 {
-			out += "\tOptions:\n"
+			out.WriteString("\tOptions:\n")
 			sort.Strings(opts)
 			for _, optName := range opts {
 				optHelp := help.Options[optName]
-				out += "\t\t" + optName + ": " + optHelp.Desc
+				out.WriteString("\t\t" + optName + ": " + optHelp.Desc)
 				if len(optHelp.Values) > 0 {
-					out += "\n"
+					out.WriteString("\n")
 					valWidth := 0
 					for val := range optHelp.Values {
 						if len(val) > valWidth {
@@ -241,21 +240,21 @@ func PrintDomains() string {
 					valLine := fmt.Sprintf("\t\t| %%-%ds = %%s", valWidth)
 
 					for val, desc := range optHelp.Values {
-						out += fmt.Sprintf(valLine, val, desc)
+						fmt.Fprintf(&out, valLine, val, desc)
 						if val == optHelp.Default {
-							out += " (default)"
+							out.WriteString(" (default)")
 						}
-						out += "\n"
+						out.WriteString("\n")
 					}
-					out += "\n"
+					out.WriteString("\n")
 				} else if optHelp.Default != "" {
-					out += " (default: " + optHelp.Default + ")\n\n"
+					out.WriteString(" (default: " + optHelp.Default + ")\n\n")
 				} else {
-					out += "\n\n"
+					out.WriteString("\n\n")
 				}
 			}
 		} else {
-			out += "\t(No options)\n\n"
+			out.WriteString("\t(No options)\n\n")
 		}
 
 		// Errors block
@@ -264,54 +263,54 @@ func PrintDomains() string {
 			errs = append(errs, e)
 		}
 		if len(errs) > 0 {
-			out += "\tErrors:\n"
+			out.WriteString("\tErrors:\n")
 			sort.Strings(errs)
 			for _, errName := range errs {
 				optHelp := help.Errors[errName]
-				out += "\t\t" + errName + ": " + optHelp.Handles + "\n"
+				out.WriteString("\t\t" + errName + ": " + optHelp.Handles + "\n")
 			}
-			out += "\n"
+			out.WriteString("\n")
 		}
 
 		if len(help.Groups) > 0 {
-			out += "\tGroups:\n"
+			out.WriteString("\tGroups:\n")
 			for _, kv := range help.Groups {
-				out += "\t\t" + kv.Key + " = " + kv.Value + "\n"
+				out.WriteString("\t\t" + kv.Key + " = " + kv.Value + "\n")
 			}
-			out += "\n"
+			out.WriteString("\n")
 		}
 
 		if len(help.Meta) > 0 {
-			out += "\tMeta:\n"
+			out.WriteString("\tMeta:\n")
 			for _, kv := range help.Meta {
-				out += "\t\t" + kv.Key + " = " + kv.Value + "\n"
+				out.WriteString("\t\t" + kv.Key + " = " + kv.Value + "\n")
 			}
-			out += "\n"
+			out.WriteString("\n")
 		}
 
 		if len(help.Metrics) > 0 {
-			out += "\tMetrics:\n"
+			out.WriteString("\tMetrics:\n")
 			for _, m := range help.Metrics {
-				out += "\t\t" + m.Name
+				out.WriteString("\t\t" + m.Name)
 				switch m.Type {
 				case blip.CUMULATIVE_COUNTER:
-					out += " (cumulative counter)"
+					out.WriteString(" (cumulative counter)")
 				case blip.DELTA_COUNTER:
-					out += " (delta counter)"
+					out.WriteString(" (delta counter)")
 				case blip.GAUGE:
-					out += " (gauge)"
+					out.WriteString(" (gauge)")
 				default:
-					out += " (unknown type)"
+					out.WriteString(" (unknown type)")
 				}
-				out += ": " + m.Desc + "\n"
+				out.WriteString(": " + m.Desc + "\n")
 			}
-			out += "\n"
+			out.WriteString("\n")
 		}
 
-		out += "\n"
+		out.WriteString("\n")
 	}
 
-	return out
+	return out.String()
 }
 
 // --------------------------------------------------------------------------
@@ -319,7 +318,9 @@ func PrintDomains() string {
 // Register built-in collectors using built-in factories.
 func init() {
 	for _, mc := range builtinCollectors {
-		Register(mc, f)
+		if err := Register(mc, f); err != nil {
+			panic(err) // duplicate or invalid domain in builtinCollectors
+		}
 	}
 }
 

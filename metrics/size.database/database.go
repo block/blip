@@ -25,7 +25,7 @@ type Database struct {
 	db *sql.DB
 	// --
 	query  map[string]string // keyed on level
-	params map[string][]interface{}
+	params map[string][]any
 	total  map[string]bool // keyed on level
 }
 
@@ -35,7 +35,7 @@ func NewDatabase(db *sql.DB) *Database {
 	return &Database{
 		db:     db,
 		query:  map[string]string{},
-		params: map[string][]interface{}{},
+		params: map[string][]any{},
 		total:  map[string]bool{},
 	}
 }

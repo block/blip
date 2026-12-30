@@ -121,7 +121,7 @@ func countGoroutines(fn, id string) int {
 	}
 	n := 0
 	foundSelf := false
-	for _, stack := range strings.Split(profile, "\n\n") {
+	for stack := range strings.SplitSeq(profile, "\n\n") {
 		if label != "" && !strings.Contains(stack, label) {
 			continue
 		}

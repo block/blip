@@ -17,6 +17,7 @@ func TestNewRDSCAPool(t *testing.T) {
 	if first == second {
 		t.Fatal("NewRDSCAPool returned a shared certificate pool")
 	}
+	//nolint:staticcheck // Subjects is deprecated for system pools, and this isn't one
 	if got := len(first.Subjects()); got != 108 {
 		t.Fatalf("embedded AWS RDS CA bundle contains %d certificates, expected 108", got)
 	}

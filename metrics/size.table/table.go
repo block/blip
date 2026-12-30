@@ -23,7 +23,7 @@ type Table struct {
 	db *sql.DB
 	// --
 	query  map[string]string
-	params map[string][]interface{}
+	params map[string][]any
 	total  map[string]bool
 }
 
@@ -35,7 +35,7 @@ func NewTable(db *sql.DB) *Table {
 	return &Table{
 		db:     db,
 		query:  map[string]string{},
-		params: map[string][]interface{}{},
+		params: map[string][]any{},
 		total:  map[string]bool{},
 	}
 }

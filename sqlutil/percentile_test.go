@@ -56,7 +56,7 @@ func TestPercentileMetrics(t *testing.T) {
 		"p999",
 		"p100",
 	})
-	assert.Nil(t, err)
+	assert.NoError(t, err)
 
 	expect := []sqlutil.P{
 		{Name: "p1", Value: 0.01},

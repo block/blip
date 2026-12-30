@@ -399,11 +399,11 @@ func TestLoaderConcurrentStartStopLoad(t *testing.T) {
 	loader.StartMonitors()
 
 	var wg sync.WaitGroup
-	for w := 0; w < 4; w++ {
+	for w := range 4 {
 		wg.Add(1)
 		go func(w int) {
 			defer wg.Done()
-			for i := 0; i < 20; i++ {
+			for i := range 20 {
 				id := all[(w+i)%len(all)]
 				switch (w + i) % 4 {
 				case 0:

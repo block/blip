@@ -372,8 +372,8 @@ func (m *Monitor) startup(stopChan chan struct{}) (err error) {
 					m.panic(r)
 				}
 			}()
-			doneChan := make(chan struct{}) // Monitor uses wg
-			hbw.Write(runChan, doneChan)
+			doneChan := make(chan struct{})  // Monitor uses wg
+			_ = hbw.Write(runChan, doneChan) // always returns nil
 		}()
 	}
 
@@ -474,7 +474,7 @@ func (m *Monitor) startup(stopChan chan struct{}) (err error) {
 			}
 		}()
 		doneChan := make(chan struct{}) // Monitor uses wg
-		lco.Run(runChan, doneChan)
+		_ = lco.Run(runChan, doneChan)  // always returns nil
 	}()
 
 	// ----------------------------------------------------------------------
@@ -504,7 +504,7 @@ func (m *Monitor) startup(stopChan chan struct{}) (err error) {
 				}
 			}()
 			doneChan := make(chan struct{}) // Monitor uses wg
-			pch.Run(runChan, doneChan)      // start LCO indirectly
+			_ = pch.Run(runChan, doneChan)  // always returns nil; starts LCO indirectly
 		}()
 	} else {
 		// When the PCH is not enabled, we must init the state and plan,
@@ -515,7 +515,7 @@ func (m *Monitor) startup(stopChan chan struct{}) (err error) {
 		// Do need retry or error handling because ChangePlan tries forever,
 		// or until called again.
 		status.Monitor(m.monitorId, status.MONITOR, "starting plan %s", m.cfg.Plan)
-		m.lco.ChangePlan(blip.STATE_ACTIVE, m.cfg.Plan) // start LCO directly
+		_ = m.lco.ChangePlan(blip.STATE_ACTIVE, m.cfg.Plan) // start LCO directly
 	}
 
 	m.event.Sendf(event.MONITOR_STARTED, "%s", m.dsn)
@@ -553,7 +553,7 @@ func nilDBProvider(provider blip.DbProvider) bool {
 	}
 	value := reflect.ValueOf(provider)
 	switch value.Kind() {
-	case reflect.Chan, reflect.Func, reflect.Interface, reflect.Map, reflect.Ptr, reflect.Slice:
+	case reflect.Chan, reflect.Func, reflect.Interface, reflect.Map, reflect.Pointer, reflect.Slice:
 		return value.IsNil()
 	default:
 		return false
@@ -653,7 +653,7 @@ func (m *Monitor) setErr(err error) {
 	}
 }
 
-func (m *Monitor) panic(r interface{}) {
+func (m *Monitor) panic(r any) {
 	b := make([]byte, 4096)
 	n := runtime.Stack(b, false)
 	errMsg := fmt.Errorf("PANIC: %s: %s\n%s", m.monitorId, r, string(b[0:n]))

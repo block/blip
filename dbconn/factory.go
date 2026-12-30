@@ -197,7 +197,9 @@ func (f factory) Make(cfg blip.ConfigMonitor) (*sql.DB, string, error) {
 	}
 
 	if tlsConfig != nil {
-		mysql.RegisterTLSConfig(cfg.MonitorId, tlsConfig)
+		if err := mysql.RegisterTLSConfig(cfg.MonitorId, tlsConfig); err != nil {
+			return nil, "", fmt.Errorf("cannot register TLS config: %w", err)
+		}
 		params = append(params, "tls="+cfg.MonitorId)
 		blip.Debug("%s: TLS enabled", cfg.MonitorId)
 
@@ -237,7 +239,10 @@ func (f factory) Make(cfg blip.ConfigMonitor) (*sql.DB, string, error) {
 			// then they should still exist now. If they don't we will leave the old settings in place,
 			// which may generate an error when Blip tries to reconnect.
 			if tlsConfig != nil {
-				mysql.RegisterTLSConfig(blipConfig.MonitorId, tlsConfig)
+				if err := mysql.RegisterTLSConfig(blipConfig.MonitorId, tlsConfig); err != nil {
+					log.Printf("Error reloading TLS settings: %v", err)
+					return creds, nil
+				}
 				blip.Debug("%s: Re-registring TLS", blipConfig.MonitorId)
 			}
 
@@ -299,7 +304,7 @@ func (f factory) Make(cfg blip.ConfigMonitor) (*sql.DB, string, error) {
 	// Now that we know the DSN/DB are valid, register the credential reload func.
 	// Don't do this earlier becuase there's no way to unregister it, which is
 	// probably a bug/leak if/when Blip allows dyanmically unloading monitors.
-	Repo.Add(addr, credentialFunc)
+	_ = Repo.Add(addr, credentialFunc) // always returns nil
 
 	// Limit Blip to 3 MySQL conn by default: 1 or 2 for metrics, and 1 for
 	// LPA, heartbeat, etc. Since all metrics are supposed to collect in a
@@ -369,7 +374,7 @@ const (
 func Sockets() []string {
 	sockets := []string{}
 	seen := map[string]bool{}
-	for _, socket := range strings.Split(socketList(), "\n") {
+	for socket := range strings.SplitSeq(socketList(), "\n") {
 		socket = strings.TrimSpace(socket)
 		if socket == "" {
 			continue
@@ -399,7 +404,7 @@ func Sockets() []string {
 }
 
 func socketList() string {
-	cmd := exec.Command("sh", "-c", "netstat -f unix | grep mysql | grep -v mysqlx | awk '{print $NF}'")
+	cmd := exec.CommandContext(context.Background(), "sh", "-c", "netstat -f unix | grep mysql | grep -v mysqlx | awk '{print $NF}'")
 	output, err := cmd.Output()
 	if err != nil {
 		blip.Debug(err.Error())

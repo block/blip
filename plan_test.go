@@ -11,7 +11,7 @@ import (
 	"github.com/go-test/deep"
 
 	"github.com/block/blip/v2"
-	"github.com/block/blip/v2/plan/default"
+	default_plan "github.com/block/blip/v2/plan/default"
 	"github.com/block/blip/v2/test"
 )
 

@@ -266,7 +266,7 @@ func (c *Lag) verifyReplCheck(ctx context.Context, variable string) error {
 	row := c.db.QueryRowContext(ctx, "SHOW GLOBAL VARIABLES LIKE ?", variable)
 	var value string
 	if err := row.Scan(&value, &value); err != nil {
-		return fmt.Errorf("failed to verify replication check variable %s: %s", variable, err)
+		return fmt.Errorf("failed to verify replication check variable %s: %w", variable, err)
 	}
 	return nil
 }
@@ -317,7 +317,7 @@ func (c *Lag) prepareBlip(levelName string, monitorID string, planName string, o
 			NetworkLatency: netLatency,
 		},
 	})
-	go c.lagReader.Start()
+	go func() { _ = c.lagReader.Start() }() // always returns nil
 	blip.Debug("%s: started reader: %s/%s (network latency: %s)", monitorID, planName, levelName, netLatency)
 	c.stopReader = func() {
 		blip.Debug("%s: stopping reader", monitorID)

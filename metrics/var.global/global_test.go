@@ -61,11 +61,11 @@ func TestPrepareWithAllSources(t *testing.T) {
 		"show":   "SHOW GLOBAL VARIABLES WHERE variable_name in (?)",
 	}
 
-	params := map[string][]interface{}{
-		"auto":   []interface{}{},
-		"select": []interface{}{},
-		"pfs":    []interface{}{"read_only"},
-		"show":   []interface{}{"read_only"},
+	params := map[string][]any{
+		"auto":   {},
+		"select": {},
+		"pfs":    {"read_only"},
+		"show":   {"read_only"},
 	}
 
 	for src, query := range queries {
@@ -134,11 +134,11 @@ func TestPrepareWithInvalidMetricName(t *testing.T) {
 	// due to a bad metric name as a result.
 	dom.Options[OPT_SOURCE] = "pfs"
 	_, err = c.Prepare(context.Background(), plan)
-	assert.Nil(t, err)
+	assert.NoError(t, err)
 
 	dom.Options[OPT_SOURCE] = "show"
 	_, err = c.Prepare(context.Background(), plan)
-	assert.Nil(t, err)
+	assert.NoError(t, err)
 }
 
 // Metrics collected in test/plans/var_global.yaml

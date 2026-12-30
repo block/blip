@@ -103,7 +103,7 @@ func TestMyCnf(t *testing.T) {
 	defer db.Close()
 
 	// Make returns a print-safe DSN: password ("test") replaced with "..."
-	expectDSN := fmt.Sprintf("U:...@tcp(H:33560)/")
+	expectDSN := "U:...@tcp(H:33560)/"
 	if !strings.HasPrefix(dsn, expectDSN) {
 		t.Errorf("got DSN '%s', expected prefix '%s'", dsn, expectDSN)
 	}

@@ -325,7 +325,7 @@ type legacyReplConnector struct {
 }
 
 func (l legacyReplConnector) Connect(context.Context) (driver.Conn, error) {
-	return legacyReplConn{queries: l.queries}, nil
+	return legacyReplConn(l), nil
 }
 
 func (l legacyReplConnector) Driver() driver.Driver { return legacyReplDriver{} }

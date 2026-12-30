@@ -80,9 +80,9 @@ func TestConfigMonitorExternalModuleValidationAndInterpolation(t *testing.T) {
 		TimeoutConnect: "7s",
 		DatabaseConfig: blip.ConfigDatabase{
 			"database":         "${BLIP_TEST_DATABASE}",
-			"include":          []interface{}{"${BLIP_TEST_INCLUDE}"},
+			"include":          []any{"${BLIP_TEST_INCLUDE}"},
 			"application-name": "%{monitor.id}",
-			"nested": map[interface{}]interface{}{
+			"nested": map[any]any{
 				"address": "%{monitor.hostname}",
 			},
 		},
@@ -489,7 +489,7 @@ func TestConfigMonitorRedactsOpaqueDatabaseConfig(t *testing.T) {
 		DatabaseType: "external",
 		DatabaseConfig: blip.ConfigDatabase{
 			"password": "do-not-log",
-			"nested":   map[string]interface{}{"token": "also-do-not-log"},
+			"nested":   map[string]any{"token": "also-do-not-log"},
 		},
 	}
 	redacted := monitor.Redacted()

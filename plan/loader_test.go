@@ -144,10 +144,10 @@ func TestPlanShouldReturnDeepCopyOfPlan(t *testing.T) {
 			return []blip.Plan{expected}, nil
 		})
 	err := pl.LoadShared(blip.ConfigPlans{}, nil)
-	assert.Nil(t, err)
+	assert.NoError(t, err)
 
 	got, err := pl.Plan("", planName, nil)
-	assert.Nil(t, err)
+	assert.NoError(t, err)
 
 	assert.Equal(t, expected, got)
 	// Verify that is a is a deep copy of b by comparing address of the slices and maps in blip.Plan.

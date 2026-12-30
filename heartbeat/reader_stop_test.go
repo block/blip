@@ -66,12 +66,10 @@ func TestBlipReaderStopWaitsForRunningQuery(t *testing.T) {
 	// Stop while the query is running, which returns after Stop is called
 	time.AfterFunc(100*time.Millisecond, func() { close(d.release) })
 	var wg sync.WaitGroup
-	for i := 0; i < 2; i++ { // concurrent Stop calls
-		wg.Add(1)
-		go func() {
-			defer wg.Done()
+	for range 2 { // concurrent Stop calls
+		wg.Go(func() {
 			r.Stop()
-		}()
+		})
 	}
 	wg.Wait()
 	status.RemoveMonitor(monitorId)

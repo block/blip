@@ -88,8 +88,7 @@ func (d *Delta) transform(metrics *blip.Metrics) *blip.Metrics {
 
 		for _, value := range collection {
 			// Calculate a DELTA for any cumulative counters
-			switch value.Type {
-			case blip.CUMULATIVE_COUNTER:
+			if value.Type == blip.CUMULATIVE_COUNTER {
 				hasDelta = true
 				metricValue := value.Value
 				id := d.metricID(key, value.Name, value.Group)
@@ -112,10 +111,6 @@ func (d *Delta) transform(metrics *blip.Metrics) *blip.Metrics {
 
 				value.Value = metricValue
 				value.Type = blip.DELTA_COUNTER
-				break
-
-			default:
-				break
 			}
 
 			valueList = append(valueList, value)

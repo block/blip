@@ -56,13 +56,15 @@ func (e Exporter) Scrape() (string, error) {
 	// Gather calls the Collect method of the exporter
 	mfs, err := e.promRegistry.Gather()
 	if err != nil {
-		return "", fmt.Errorf("Unable to convert blip metrics to Prom metrics. Error: %s", err)
+		return "", fmt.Errorf("Unable to convert blip metrics to Prom metrics. Error: %w", err)
 	}
 
 	// Converts the MetricFamily protobufs to prom text format.
 	var buf bytes.Buffer
 	for _, mf := range mfs {
-		expfmt.MetricFamilyToText(&buf, mf)
+		if _, err := expfmt.MetricFamilyToText(&buf, mf); err != nil {
+			blip.Debug("error converting metric family %s: %s", mf.GetName(), err)
+		}
 	}
 
 	return buf.String(), nil

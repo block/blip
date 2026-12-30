@@ -236,11 +236,9 @@ func TestMonitorStopWaitsForPlanPreparationBeforeClosingProvider(t *testing.T) {
 	monitor.dbProvider = provider
 
 	lcoDone := make(chan struct{})
-	monitor.wg.Add(1)
-	go func() {
-		defer monitor.wg.Done()
+	monitor.wg.Go(func() {
 		_ = lco.Run(monitor.runChan, lcoDone)
-	}()
+	})
 	if err := lco.ChangePlan(blip.STATE_ACTIVE, planName); err != nil {
 		t.Fatal(err)
 	}

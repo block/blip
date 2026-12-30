@@ -33,7 +33,7 @@ func TestTableIoQuery(t *testing.T) {
 		t.Errorf("got:\n%s\nexpect:\n%s\n", got, expect)
 	}
 
-	expectedParams := []interface{}{"mysql", "information_schema", "performance_schema", "sys"}
+	expectedParams := []any{"mysql", "information_schema", "performance_schema", "sys"}
 	if diff := deep.Equal(params, expectedParams); diff != nil {
 		t.Error(diff)
 	}
@@ -49,7 +49,7 @@ func TestTableIoQuery(t *testing.T) {
 		t.Errorf("got:\n%s\nexpect:\n%s\n", got, expect)
 	}
 
-	expectedParams = []interface{}{"test_table", "sys", "information_schema", "XTRADB_ZIP_DICT"}
+	expectedParams = []any{"test_table", "sys", "information_schema", "XTRADB_ZIP_DICT"}
 	if diff := deep.Equal(params, expectedParams); diff != nil {
 		t.Error(diff)
 	}
@@ -65,7 +65,7 @@ func TestTableIoQuery(t *testing.T) {
 		t.Errorf("got:\n%s\nexpect:\n%s\n", got, expect)
 	}
 
-	expectedParams = []interface{}{"test_table", "sys", "information_schema", "XTRADB_ZIP_DICT"}
+	expectedParams = []any{"test_table", "sys", "information_schema", "XTRADB_ZIP_DICT"}
 	if diff := deep.Equal(params, expectedParams); diff != nil {
 		t.Error(diff)
 	}
@@ -74,8 +74,7 @@ func TestTableIoQuery(t *testing.T) {
 func TestCollectSchemaRollupMySQL80(t *testing.T) {
 	_, db, err := test.Connection("mysql80")
 	if err != nil {
-		var netErr *net.OpError
-		if errors.As(err, &netErr) {
+		if _, ok := errors.AsType[*net.OpError](err); ok {
 			t.Skipf("mysql80 not running: %v", err)
 		}
 		t.Fatalf("connect to mysql80: %v", err)
@@ -138,7 +137,7 @@ func TestTableIoSchemaQuery(t *testing.T) {
 	if got != expect {
 		t.Errorf("got:\n%s\nexpect:\n%s", got, expect)
 	}
-	if diff := deep.Equal(params, []interface{}{"app", "other", "orders"}); diff != nil {
+	if diff := deep.Equal(params, []any{"app", "other", "orders"}); diff != nil {
 		t.Error(diff)
 	}
 }

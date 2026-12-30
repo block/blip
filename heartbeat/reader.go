@@ -5,6 +5,7 @@ package heartbeat
 import (
 	"context"
 	"database/sql"
+	"errors"
 	"fmt"
 	"strings"
 	"sync"
@@ -59,7 +60,7 @@ type BlipReader struct {
 	isRepl   bool
 	event    event.MonitorReceiver
 	query    string
-	params   []interface{}
+	params   []any
 }
 
 type BlipReaderArgs struct {
@@ -96,15 +97,15 @@ func NewBlipReader(args BlipReaderArgs) *BlipReader {
 	if r.srcId != "" {
 		blip.Debug("%s: heartbeat from source %s", r.monitorId, r.srcId)
 		where = "WHERE src_id=?" // default
-		r.params = []interface{}{r.srcId}
+		r.params = []any{r.srcId}
 	} else if r.srcRole != "" {
 		blip.Debug("%s: heartbeat from role %s", r.monitorId, r.srcRole)
 		where = "WHERE src_role=? ORDER BY ts DESC LIMIT 1"
-		r.params = []interface{}{r.srcRole}
+		r.params = []any{r.srcRole}
 	} else {
 		blip.Debug("%s: heartbeat from latest (max ts)", r.monitorId)
 		where = "WHERE src_id != ? ORDER BY ts DESC LIMIT 1"
-		r.params = []interface{}{args.MonitorId}
+		r.params = []any{args.MonitorId}
 	}
 	if r.replCheck != "" {
 		cols[4] = "@@" + r.replCheck
@@ -161,7 +162,7 @@ func (r *BlipReader) run() {
 		if err != nil {
 			blip.Debug("%s: %v", r.monitorId, err)
 			switch {
-			case err == sql.ErrNoRows:
+			case errors.Is(err, sql.ErrNoRows):
 				r.Lock()
 				r.lag = -1 // no heartbeat
 				r.Unlock()
@@ -272,10 +273,7 @@ func (w SlowFastWaiter) Wait(now, last time.Time, freq int, srcId string) (int64
 	blip.Debug("%s: last=%s  now=%s  next=%s  src=%s", w.MonitorId, last, now, next, srcId)
 
 	if now.Before(next) {
-		lag := now.Sub(last) - w.NetworkLatency
-		if lag < 0 {
-			lag = 0
-		}
+		lag := max(now.Sub(last)-w.NetworkLatency, 0)
 
 		// Wait until next hb
 		d := next.Sub(now) + w.NetworkLatency
@@ -289,13 +287,10 @@ func (w SlowFastWaiter) Wait(now, last time.Time, freq int, srcId string) (int64
 	switch {
 	case lag < 200:
 		wait = time.Duration(50 * time.Millisecond)
-		break
 	case lag < 600:
 		wait = time.Duration(100 * time.Millisecond)
-		break
 	case lag < 2000:
 		wait = time.Duration(500 * time.Millisecond)
-		break
 	default:
 		wait = time.Second
 	}

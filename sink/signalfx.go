@@ -5,6 +5,7 @@ package sink
 import (
 	"context"
 	"fmt"
+	"maps"
 	"net/http"
 	"os"
 	"strconv"
@@ -120,18 +121,16 @@ func (s *SignalFx) Send(ctx context.Context, m *blip.Metrics) error {
 				// There are meta or groups (or both), so we MUST COPY tags
 				// from s.dim and the rest into a new map
 				dim = make(map[string]string, len(s.dim)+len(metrics[i].Meta)+len(metrics[i].Group))
-				for k, v := range s.dim { // copy tags (from config)
-					dim[k] = v
-				}
+				// copy tags (from config)
+				maps.Copy(dim, s.dim)
 				for k, v := range metrics[i].Meta { // metric meta
 					if k == "ts" { // avoid time series explosion: ts is high cardinality
 						continue
 					}
 					dim[k] = v
 				}
-				for k, v := range metrics[i].Group { // metric groups
-					dim[k] = v
-				}
+				// metric groups
+				maps.Copy(dim, metrics[i].Group)
 			}
 
 			// Convert Blip metric type to SFX metric type

@@ -3,6 +3,7 @@
 package sink
 
 import (
+	"maps"
 	"net/http"
 	"strconv"
 	"testing"
@@ -48,12 +49,8 @@ func TestFactoryMake_RetryOptions(t *testing.T) {
 	for _, tt := range tests {
 		t.Run(tt.sinkName, func(t *testing.T) {
 			opts := map[string]string{}
-			for k, v := range tt.opts {
-				opts[k] = v
-			}
-			for k, v := range retryOpts {
-				opts[k] = v
-			}
+			maps.Copy(opts, tt.opts)
+			maps.Copy(opts, retryOpts)
 
 			monitorId := "factory-retry-" + tt.sinkName
 			defer status.RemoveMonitor(monitorId)
@@ -79,7 +76,7 @@ func TestFactoryMake_RetryOptions(t *testing.T) {
 			retry, ok := s.(*Retry)
 			require.True(t, ok, "sink is %T, expected *Retry", s)
 			assert.Equal(t, 3, retry.max+1)
-			assert.Equal(t, 3, len(retry.stack))
+			assert.Len(t, retry.stack, 3)
 			assert.Equal(t, 7*time.Second, retry.sendTimeout)
 			assert.Equal(t, 300*time.Millisecond, retry.retryWait)
 			assert.Equal(t, tt.sinkName, retry.Name())
@@ -139,7 +136,7 @@ func TestFactoryMake_InvalidRetryOptions(t *testing.T) {
 
 	// With more than one invalid option, the error is always for the first
 	// option in parse order: buffer-size, send-timeout, send-retry-wait
-	for i := 0; i < 20; i++ {
+	for range 20 {
 		_, err := Make(blip.SinkFactoryArgs{
 			SinkName:  "chronosphere",
 			MonitorId: "m1",

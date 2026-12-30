@@ -6,6 +6,7 @@ package status
 
 import (
 	"fmt"
+	"maps"
 	"sync"
 	"sync/atomic"
 )
@@ -34,13 +35,13 @@ func Reset() {
 	}
 }
 
-func Blip(component, msg string, args ...interface{}) {
+func Blip(component, msg string, args ...any) {
 	s.Lock()
 	s.blip[component] = fmt.Sprintf(msg, args...)
 	s.Unlock()
 }
 
-func Monitor(monitorId, component string, msg string, args ...interface{}) {
+func Monitor(monitorId, component string, msg string, args ...any) {
 	s.Lock()
 	defer s.Unlock()
 	if _, ok := s.monitors[monitorId]; !ok {
@@ -62,9 +63,7 @@ func ReportBlip() map[string]string {
 	s.Lock()
 	defer s.Unlock()
 	status := map[string]string{}
-	for k, v := range s.blip {
-		status[k] = v
-	}
+	maps.Copy(status, s.blip)
 	return status
 }
 
@@ -84,9 +83,7 @@ func ReportMonitors(ids ...string) map[string]map[string]string {
 			continue
 		}
 		status[monitorId] = map[string]string{}
-		for k, v := range s.monitors[monitorId] {
-			status[monitorId][k] = v
-		}
+		maps.Copy(status[monitorId], s.monitors[monitorId])
 	}
 	return status
 }

@@ -39,7 +39,7 @@ func TestEnginePrepareStopDoesNotLeakHeartbeatReader(t *testing.T) {
 	// Count only readers started by this test
 	readers := test.NewGoroutines()
 	readers.Label()
-	for i := 0; i < 3; i++ {
+	for i := range 3 {
 		engine := NewEngine(blip.ConfigMonitor{MonitorId: plan.MonitorId}, db)
 		t.Cleanup(engine.Stop) // if the test fails before Stop; a second Stop is a no-op
 		if err := engine.Prepare(context.Background(), plan, func() {}, func() {}); err != nil {
@@ -70,7 +70,6 @@ func TestEnginePrepareErrorCleansUpPreparedCollectors(t *testing.T) {
 	prepared := 0
 	cleanedUp := map[string]bool{}
 	for _, domain := range domains {
-		domain := domain
 		collector := mock.MetricsCollector{
 			DomainFunc: func() string { return domain },
 			PrepareFunc: func(context.Context, blip.Plan) (func(), error) {

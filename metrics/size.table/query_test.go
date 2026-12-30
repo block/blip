@@ -23,7 +23,7 @@ func TestTableSizeQuery(t *testing.T) {
 		t.Errorf("got:\n%s\nexpect:\n%s\n", got, expect)
 	}
 
-	expectedParams := []interface{}{"mysql", "information_schema", "performance_schema", "sys"}
+	expectedParams := []any{"mysql", "information_schema", "performance_schema", "sys"}
 	if diff := deep.Equal(params, expectedParams); diff != nil {
 		t.Error(diff)
 	}
@@ -41,7 +41,7 @@ func TestTableSizeQuery(t *testing.T) {
 		t.Errorf("got:\n%s\nexpect:\n%s\n", got, expect)
 	}
 
-	expectedParams = []interface{}{"test_table", "sys", "information_schema", "XTRADB_ZIP_DICT"}
+	expectedParams = []any{"test_table", "sys", "information_schema", "XTRADB_ZIP_DICT"}
 	if diff := deep.Equal(params, expectedParams); diff != nil {
 		t.Error(diff)
 	}

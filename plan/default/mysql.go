@@ -9,7 +9,7 @@ func MySQL() blip.Plan {
 		Name:   "default-mysql",
 		Source: "blip",
 		Levels: map[string]blip.Level{
-			"performance": blip.Level{
+			"performance": {
 				Name: "performance",
 				Freq: "5s",
 				Collect: map[string]blip.Domain{
@@ -109,7 +109,7 @@ func MySQL() blip.Plan {
 				},
 			}, // level: performance (5s)
 
-			"additional": blip.Level{
+			"additional": {
 				Name: "additional",
 				Freq: "20s",
 				Collect: map[string]blip.Domain{
@@ -163,7 +163,7 @@ func MySQL() blip.Plan {
 				},
 			}, // level: additional (20s)
 
-			"data-size": blip.Level{
+			"data-size": {
 				Name: "data-size",
 				Freq: "5m",
 				Collect: map[string]blip.Domain{
@@ -186,7 +186,7 @@ func MySQL() blip.Plan {
 				},
 			}, // level: data-size (5m)
 
-			"sysvars": blip.Level{
+			"sysvars": {
 				Name: "sysvars",
 				Freq: "15m",
 				Collect: map[string]blip.Domain{

@@ -29,11 +29,11 @@ func TestSort(t *testing.T) {
 	p := blip.Plan{
 		Name: "test1",
 		Levels: map[string]blip.Level{
-			"L1": blip.Level{
+			"L1": {
 				Name: "L1",
 				Freq: "1s",
 				Collect: map[string]blip.Domain{
-					"D1": blip.Domain{
+					"D1": {
 						Name: "D1",
 						Metrics: []string{
 							"M1",
@@ -55,11 +55,11 @@ func TestSort(t *testing.T) {
 	p = blip.Plan{
 		Name: "test1",
 		Levels: map[string]blip.Level{
-			"L1": blip.Level{
+			"L1": {
 				Name: "L1",
 				Freq: "5s",
 				Collect: map[string]blip.Domain{
-					"D1": blip.Domain{
+					"D1": {
 						Name: "D1",
 						Metrics: []string{
 							"M1",
@@ -67,11 +67,11 @@ func TestSort(t *testing.T) {
 					},
 				},
 			},
-			"L2": blip.Level{
+			"L2": {
 				Name: "L2",
 				Freq: "10s",
 				Collect: map[string]blip.Domain{
-					"D1": blip.Domain{
+					"D1": {
 						Name: "D1",
 						Metrics: []string{
 							"M2",
@@ -79,11 +79,11 @@ func TestSort(t *testing.T) {
 					},
 				},
 			},
-			"L3": blip.Level{
+			"L3": {
 				Name: "L3",
 				Freq: "20s",
 				Collect: map[string]blip.Domain{
-					"D1": blip.Domain{
+					"D1": {
 						Name: "D1",
 						Metrics: []string{
 							"M3",
@@ -96,11 +96,11 @@ func TestSort(t *testing.T) {
 	expectPlan = blip.Plan{
 		Name: "test1",
 		Levels: map[string]blip.Level{
-			"L1": blip.Level{
+			"L1": {
 				Name: "L1",
 				Freq: "5s",
 				Collect: map[string]blip.Domain{
-					"D1": blip.Domain{
+					"D1": {
 						Name: "D1",
 						Metrics: []string{
 							"M1",
@@ -108,11 +108,11 @@ func TestSort(t *testing.T) {
 					},
 				},
 			},
-			"L2": blip.Level{
+			"L2": {
 				Name: "L2",
 				Freq: "10s",
 				Collect: map[string]blip.Domain{
-					"D1": blip.Domain{
+					"D1": {
 						Name: "D1",
 						Metrics: []string{
 							"M2",
@@ -121,11 +121,11 @@ func TestSort(t *testing.T) {
 					},
 				},
 			},
-			"L3": blip.Level{
+			"L3": {
 				Name: "L3",
 				Freq: "20s",
 				Collect: map[string]blip.Domain{
-					"D1": blip.Domain{
+					"D1": {
 						Name: "D1",
 						Metrics: []string{
 							"M3",
@@ -150,11 +150,11 @@ func TestSort(t *testing.T) {
 	p = blip.Plan{
 		Name: "test1",
 		Levels: map[string]blip.Level{
-			"L1": blip.Level{
+			"L1": {
 				Name: "L1",
 				Freq: "5s",
 				Collect: map[string]blip.Domain{
-					"D1": blip.Domain{
+					"D1": {
 						Name: "D1",
 						Metrics: []string{
 							"M1",
@@ -170,11 +170,11 @@ func TestSort(t *testing.T) {
 					},
 				},
 			},
-			"L2": blip.Level{
+			"L2": {
 				Name: "L2",
 				Freq: "10s",
 				Collect: map[string]blip.Domain{
-					"D1": blip.Domain{
+					"D1": {
 						Name: "D1",
 						Metrics: []string{
 							"M2",
@@ -193,11 +193,11 @@ func TestSort(t *testing.T) {
 	expectPlan = blip.Plan{
 		Name: "test1",
 		Levels: map[string]blip.Level{
-			"L1": blip.Level{
+			"L1": {
 				Name: "L1",
 				Freq: "5s",
 				Collect: map[string]blip.Domain{
-					"D1": blip.Domain{
+					"D1": {
 						Name: "D1",
 						Metrics: []string{
 							"M1",
@@ -213,11 +213,11 @@ func TestSort(t *testing.T) {
 					},
 				},
 			},
-			"L2": blip.Level{
+			"L2": {
 				Name: "L2",
 				Freq: "10s",
 				Collect: map[string]blip.Domain{
-					"D1": blip.Domain{
+					"D1": {
 						Name: "D1",
 						Metrics: []string{
 							"M2",

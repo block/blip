@@ -4,6 +4,7 @@ package monitor
 
 import (
 	"context"
+	"errors"
 	"sync"
 	"testing"
 	"time"
@@ -159,7 +160,7 @@ func TestLoaderUnloadedMonitorsHaveNoCounters(t *testing.T) {
 	mux.Lock()
 	configs = []blip.ConfigMonitor{configs[0], chronosphereMonitor(newId, "1")}
 	mux.Unlock()
-	if err := ml.Load(context.Background()); err != ErrStopLoss {
+	if err := ml.Load(context.Background()); !errors.Is(err, ErrStopLoss) {
 		t.Fatalf("Load returned %v, expected ErrStopLoss", err)
 	}
 	if n := ml.Count(); n != uint(len(ids)) {

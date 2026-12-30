@@ -54,8 +54,6 @@ func SetReceiver(r Receiver) {
 	if receiver == nil || defaultLog {
 		receiver = r
 	}
-
-	return
 }
 
 var (

@@ -774,7 +774,6 @@ func TestLevelCollector_RGB_ProgressiveBlue(t *testing.T) {
 	}
 
 	callNo := 0
-	interval := 0
 	fgCallOK1 := false
 	fgCallOK2 := false
 	bgCallOK := false
@@ -786,7 +785,6 @@ func TestLevelCollector_RGB_ProgressiveBlue(t *testing.T) {
 			case 1:
 				fgCallOK1 = ctx != nil && levelName != ""
 				<-nextInterval // interval 1 (already done)
-				interval += 1
 				return nil, blip.ErrMore
 			case 2:
 				// first bg call immediately after callNo=1

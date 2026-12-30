@@ -35,10 +35,9 @@ var CollectParallel = 2
 // recreate the blip.Metrics from the past.
 type collection struct {
 	blip.Metrics
-	domain  string
-	vals    []blip.MetricValue // don't name "values": conflicts with embedded blip.Metrics.Values
-	err     error
-	runtime time.Duration
+	domain string
+	vals   []blip.MetricValue // don't name "values": conflicts with embedded blip.Metrics.Values
+	err    error
 }
 
 // Engine runs domain metric collectors to collect metrics. It's called by the
@@ -738,7 +737,6 @@ func (cl *clutch) flush(done bool) {
 	}
 	if !cl.stopTime.IsZero() {
 		c.End = cl.stopTime
-		c.runtime = cl.stopTime.Sub(cl.startTime)
 	}
 
 	// Flush metrics back to engine BEFORE resetting them below

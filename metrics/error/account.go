@@ -170,7 +170,3 @@ type account struct {
 	User string
 	Host string
 }
-
-func (a account) String() string {
-	return fmt.Sprintf("%s@%s", a.User, a.Host)
-}

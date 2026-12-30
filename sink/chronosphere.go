@@ -133,7 +133,7 @@ func (s *Chronosphere) Send(ctx context.Context, m *blip.Metrics) (lerr error) {
 				lerr = err
 				return // implicit lerr
 			}
-			blip.Debug(err.Error() + ", ignoring (strict-tr = false)")
+			blip.Debug("%s, ignoring (strict-tr = false)", err)
 			continue
 		}
 		prefix, _, shortDomain := tr.Names()
@@ -189,7 +189,7 @@ func (s *Chronosphere) Send(ctx context.Context, m *blip.Metrics) (lerr error) {
 
 	// If config.sinks.chronosphere.debug=true, then just print via debug, don't send
 	if s.debug {
-		blip.Debug(set.String())
+		blip.Debug("%s", set.String())
 		return // success
 	}
 

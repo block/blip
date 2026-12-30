@@ -5,7 +5,7 @@ package event
 
 import (
 	"fmt"
-	"log"
+	"log/slog"
 	"os"
 	"sync"
 	"time"
@@ -165,11 +165,11 @@ func (s MonitorReceiver) Errorf(eventName string, msg string, args ...any) {
 // --------------------------------------------------------------------------
 
 var (
-	stdout = log.New(os.Stdout, "", log.LstdFlags|log.Lmicroseconds)
-	stderr = log.New(os.Stderr, "", log.LstdFlags|log.Lmicroseconds)
+	stdout = slog.New(slog.NewTextHandler(os.Stdout, nil))
+	stderr = slog.New(slog.NewTextHandler(os.Stderr, nil))
 )
 
-// Log is the default Receiver that uses the Go built-in log package to print
+// Log is the default Receiver that uses the Go built-in log/slog package to print
 // certain events to STDOUT and error events to STDERR. Call SetReceiver to
 // override this default.
 type Log struct {
@@ -180,19 +180,19 @@ type Log struct {
 func (s Log) Recv(e Event) {
 	// Always print error events to STDERR
 	if e.Error {
-		stderr.Printf("[%-25s] [%s] ERROR: %s", e.Event, e.MonitorId, e.Message)
+		stderr.Error(e.Message, "event", e.Event, "monitor-id", e.MonitorId)
 		return
 	}
 
 	// Log all events? If true, then log to stdout.
 	if s.All {
-		stdout.Printf("[%-25s] [%s] %s", e.Event, e.MonitorId, e.Message)
+		stdout.Info(e.Message, "event", e.Event, "monitor-id", e.MonitorId)
 		return
 	}
 
 	// If debugging, print all events
 	if blip.Debugging {
-		stdout.Printf("[%-25s] [%s] %s", e.Event, e.MonitorId, e.Message)
+		stdout.Info(e.Message, "event", e.Event, "monitor-id", e.MonitorId)
 		return
 	}
 }

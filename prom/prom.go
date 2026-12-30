@@ -65,7 +65,7 @@ func (api *API) Stop() {
 func (api *API) metricsHandler(w http.ResponseWriter, r *http.Request) {
 	expo, err := api.exp.Scrape()
 	if err != nil {
-		blip.Debug(err.Error())
+		blip.Debug("%s", err)
 	}
 	w.Header().Set("Content-Type", "text/plain; charset=utf-8")
 	w.WriteHeader(http.StatusOK)

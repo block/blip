@@ -40,7 +40,7 @@ func NewPromPushgateway(monitorId string, opts, tags map[string]string) (*PromPu
 	r := prometheus.NewRegistry()
 	r.MustRegister(s)
 	s.pusher = push.New(addr, "blip").Gatherer(r)
-	s.pusher.Format(expfmt.FmtText) // this will change/break when the prom dep is updated, new value is expfmt.TypeTextPlain
+	s.pusher.Format(expfmt.NewFormat(expfmt.TypeTextPlain))
 	return s, nil
 }
 

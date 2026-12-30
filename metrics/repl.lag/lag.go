@@ -241,6 +241,9 @@ func (c *Lag) configure(ctx context.Context, levelName string, plan blip.Plan, w
 		if _, err := c.collectPFS(ctx, levelName); err == nil {
 			blip.Debug("repl.lag auto-detected PFS")
 			writer = LAG_WRITER_PFS
+		} else if ctx.Err() != nil {
+			// Out of time says nothing about PFS, so don't choose a writer
+			return "", err
 		} else {
 			c.prepareBlip(levelName, plan.MonitorId, plan.Name, options)
 			blip.Debug("repl.lag auto-detected Blip heartbeat")

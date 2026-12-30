@@ -454,20 +454,26 @@ func TestPrepareAutoAndPFSOnMySQL80(t *testing.T) {
 	}
 }
 
-// TestPFSRowError verifies that the pfs writer returns an error when reading
-// rows fails, and that its query stops when the context ends.
-func TestPFSRowError(t *testing.T) {
-	c := NewLag(mock.ContextDB())
-	plan := blip.Plan{Levels: map[string]blip.Level{
-		"level": {
-			Name: "level",
-			Collect: map[string]blip.Domain{
-				DOMAIN: {Name: DOMAIN, Options: map[string]string{OPT_WRITER: LAG_WRITER_PFS}},
-			},
-		},
-	}}
-	ctx, cancel := context.WithTimeout(t.Context(), 20*time.Millisecond)
-	defer cancel()
-	_, err := c.Prepare(ctx, plan)
-	require.ErrorIs(t, err, context.DeadlineExceeded)
+// TestPrepareReturnsRowError verifies that Prepare returns an error when reading
+// rows fails, and that its query stops when the context ends. With the auto
+// writer, a timeout must not select the Blip heartbeat.
+func TestPrepareReturnsRowError(t *testing.T) {
+	for _, writer := range []string{LAG_WRITER_PFS, "auto"} {
+		t.Run(writer, func(t *testing.T) {
+			c := NewLag(mock.ContextDB())
+			plan := blip.Plan{Levels: map[string]blip.Level{
+				"level": {
+					Name: "level",
+					Collect: map[string]blip.Domain{
+						DOMAIN: {Name: DOMAIN, Options: map[string]string{OPT_WRITER: writer}},
+					},
+				},
+			}}
+			ctx, cancel := context.WithTimeout(t.Context(), 20*time.Millisecond)
+			defer cancel()
+			_, err := c.Prepare(ctx, plan)
+			require.ErrorIs(t, err, context.DeadlineExceeded)
+			assert.Empty(t, c.lagWriterIn)
+		})
+	}
 }

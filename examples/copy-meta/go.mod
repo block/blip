@@ -1,6 +1,8 @@
 module blip_plugin
 
-go 1.24
+go 1.26.0
+
+toolchain go1.27.5
 
 replace github.com/cashapp/blip/v2 => ../../
 

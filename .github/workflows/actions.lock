@@ -4,11 +4,12 @@
 version: 'v0.0.3'
 workflows:
     '.github/workflows/ci.yml':
-        - 'actions/checkout@v2.8.0'
-        - 'actions/setup-go@v2.2.0'
+        - 'actions/checkout@v7.0.1'
+        - 'actions/setup-go@v7.1.0'
     '.github/workflows/codeql-analysis.yml':
-        - 'actions/checkout@v2.8.0'
-        - 'github/codeql-action@v1.1.39'
+        - 'actions/checkout@v7.0.1'
+        - 'actions/setup-go@v7.1.0'
+        - 'github/codeql-action@v4.39.7'
     '.github/workflows/hugo.yml':
         - 'actions/checkout@v4.4.0'
         - 'actions/configure-pages@v5.0.0'
@@ -28,6 +29,11 @@ dependencies:
         commit: 'sha1-11d5960a326750d5838078e36cf38b85af677262'
         owner_id: 44036562
         repo_id: 197814629
+    'actions/checkout@v7.0.1':
+        ref: 'v7.0.1'
+        commit: 'sha1-3d3c42e5aac5ba805825da76410c181273ba90b1'
+        owner_id: 44036562
+        repo_id: 197814629
     'actions/configure-pages@v5.0.0':
         ref: 'v5.0.0'
         commit: 'sha1-983d7736d9b0ae728b81ab479565c72886d7745b'
@@ -38,9 +44,9 @@ dependencies:
         commit: 'sha1-d6db90164ac5ed86f2b6aed7e0febac5b3c0c03e'
         owner_id: 44036562
         repo_id: 438112499
-    'actions/setup-go@v2.2.0':
-        ref: 'v2.2.0'
-        commit: 'sha1-bfdd3570ce990073878bf10f6b2d79082de49492'
+    'actions/setup-go@v7.1.0':
+        ref: 'v7.1.0'
+        commit: 'sha1-d8cbb8045d7f43706b9177cceb36c1f91a6644d5'
         owner_id: 44036562
         repo_id: 192624594
     'actions/upload-artifact@v4':
@@ -55,9 +61,9 @@ dependencies:
         repo_id: 496012378
         uses:
             - 'actions/upload-artifact@v4'
-    'github/codeql-action@v1.1.39':
-        ref: 'v1.1.39'
-        commit: 'sha1-231aa2c8a89117b126725a0e11897209b7118144'
+    'github/codeql-action@v4.39.7':
+        ref: 'v4.39.7'
+        commit: 'sha1-536ab0cf61cdc964bbc218ac93b5274e7c297b2c'
         owner_id: 9919
         repo_id: 259445878
     'github/gh-actions-lock@verify/v0.5.1':

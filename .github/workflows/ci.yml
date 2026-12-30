@@ -2,21 +2,34 @@ name: CI
 on:
   push:
     branches: [ main ]
+  # No branch filter: a stacked pull request is based on another branch, and
+  # must run CI too.
   pull_request:
-    branches: [ main ]
+permissions:
+  contents: read
 jobs:
   build:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v2.8.0
+      - uses: actions/checkout@v7.0.1
+        with:
+          persist-credentials: false
 
       - name: Set up Go
-        uses: actions/setup-go@v2.2.0
+        uses: actions/setup-go@v7.1.0
         with:
-          go-version: 1.24
+          # Uses the toolchain line, so CI and local builds use the same Go.
+          go-version-file: go.mod
 
       - name: Build
         run: go build -v ./...
+
+      # Each example is its own module, so ./... above doesn't include it.
+      - name: Build examples
+        run: |
+          for dir in examples/*/; do
+            (cd "$dir" && go build -o /dev/null .)
+          done
 
       - name: Test
         run: go test -v ./...

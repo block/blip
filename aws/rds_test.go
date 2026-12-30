@@ -46,6 +46,12 @@ func TestRDSClient(t *testing.T) {
 					AvailabilityZone: aws.String("us-west-2a"),
 					DBInstanceStatus: aws.String("fantastic"),
 				},
+				{
+					// No port yet, so it must be skipped
+					DBInstanceIdentifier: aws.String("rds3"),
+					Endpoint:             &types.Endpoint{Address: aws.String("rds3")},
+					DBInstanceStatus:     aws.String("creating"),
+				},
 			},
 		},
 	}

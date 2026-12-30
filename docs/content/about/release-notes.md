@@ -74,6 +74,8 @@ Default sink HTTP clients now have a 10-second whole-request timeout plus bounde
 * Changed the `chronosphere` sink to stop its HTTP request when the send context ends, so it honors `send-timeout`, and the `percona.response-time` collector to stop its flush query at the CMR. Previously both could run without a limit.
 * Changed the default MySQL connection factory to return an error when it can't register the TLS config, for example when the monitor ID is a value that the MySQL driver reserves, such as `true`. Previously it ignored the error.
 * Changed errors from config and plan loading, collector `Prepare`, and other places to wrap the original error with `%w`. The error text is the same.
+* Fixed a panic on startup when the config sets `http.proxy`, caused by a typo in the field's YAML tag.
+* Replaced the archived `gopkg.in/yaml.v2` module with `go.yaml.in/yaml/v2`, its maintained fork. Config and plan files load the same.
 * **Breaking change for programs that import Blip:** Renamed the Go module from `github.com/cashapp/blip/v2` to `github.com/block/blip/v2`, to match the GitHub repository. Replace the old path with the new one in every import, in `go.mod`, and in any `-ldflags "-X ..."` build flag, which has no effect if its path is wrong. v2.1.0 and older versions remain available at the old path, but the `go` command can't upgrade the old path to a newer version. A program must not import both paths: Go treats them as different packages, so types don't match, and collectors or sinks registered with one are unknown to the other. Metrics, config, and plans are unchanged.
 * Changed the minimum Go version from 1.24 to 1.26 for programs that import Blip. Blip itself builds and is tested with Go 1.27.
 

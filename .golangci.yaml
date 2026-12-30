@@ -14,7 +14,16 @@ linters:
     - exhaustive    # missing switch cases
     - rowserrcheck  # unchecked rows.Err after iterating
     - testifylint   # idiomatic testify assertions
+    - depguard      # banned imports (see settings)
   settings:
+    depguard:
+      rules:
+        main:
+          deny:
+            - pkg: gopkg.in/yaml
+              desc: archived; use go.yaml.in/yaml/v2
+            - pkg: go.yaml.in/yaml/v3
+              desc: use v2, because v3 rejects duplicate keys in plan files and decodes nested maps to another type
     exhaustive:
       default-signifies-exhaustive: true
     gocritic:

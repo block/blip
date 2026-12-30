@@ -8,7 +8,7 @@ import (
 	"regexp"
 	"sync"
 
-	"gopkg.in/yaml.v2"
+	"go.yaml.in/yaml/v2"
 )
 
 // DatabaseType identifies the database engine used by one monitor.

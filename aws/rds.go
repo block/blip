@@ -75,13 +75,13 @@ func (rl RDSLoader) Load(ctx context.Context, cfg blip.Config) ([]blip.ConfigMon
 			blip.Debug("%d db instances", len(out.DBInstances))
 			for _, instance := range out.DBInstances {
 				// During provision or decommission, endpoint can be nil
-				if instance.Endpoint == nil || instance.Endpoint.Address == nil {
+				if instance.Endpoint == nil || instance.Endpoint.Address == nil || instance.Endpoint.Port == nil {
 					blip.Debug("%s endpoint nil (status=%v)", *instance.DBInstanceIdentifier, *instance.DBInstanceStatus)
 					continue
 				}
 				monCfg := blip.ConfigMonitor{
 					MonitorId: *instance.DBInstanceIdentifier,
-					Hostname:  fmt.Sprintf("%s:%d", *instance.Endpoint.Address, instance.Endpoint.Port),
+					Hostname:  fmt.Sprintf("%s:%d", *instance.Endpoint.Address, *instance.Endpoint.Port),
 					AWS: blip.ConfigAWS{
 						Region: region,
 					},

@@ -8,9 +8,9 @@ import (
 
 	myerr "github.com/go-mysql/errors"
 
-	"github.com/cashapp/blip/v2"
-	"github.com/cashapp/blip/v2/errors"
-	"github.com/cashapp/blip/v2/sqlutil"
+	"github.com/block/blip/v2"
+	"github.com/block/blip/v2/errors"
+	"github.com/block/blip/v2/sqlutil"
 )
 
 const (

@@ -11,7 +11,7 @@ import (
 	"testing"
 	"time"
 
-	"github.com/cashapp/blip/v2/status"
+	"github.com/block/blip/v2/status"
 )
 
 // blockingDB is a database whose queries block until release is closed (or

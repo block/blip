@@ -66,7 +66,7 @@ Here's a _mock_ (incomplete and nonfunctional) implementation of a sink (called 
 ```go
 import (
     "context"
-    "github.com/cashapp/blip/v2"
+    "github.com/block/blip/v2"
 )
 
 type Kim struct {
@@ -115,7 +115,7 @@ func (f KimFactory) Make(name, monitorId string, opts, tags map[string]string) (
 }
 ```
 
-For real sinks, see the built-in Blip sinks: [blip/sinks](https://github.com/cashapp/blip/tree/main/sink).
+For real sinks, see the built-in Blip sinks: [blip/sinks](https://github.com/block/blip/tree/main/sink).
 
 Once your implementation is done, you register the sink with Blip:
 

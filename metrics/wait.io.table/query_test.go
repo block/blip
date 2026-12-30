@@ -8,9 +8,9 @@ import (
 	"net"
 	"testing"
 
-	"github.com/cashapp/blip/v2"
-	waitiotable "github.com/cashapp/blip/v2/metrics/wait.io.table"
-	"github.com/cashapp/blip/v2/test"
+	"github.com/block/blip/v2"
+	waitiotable "github.com/block/blip/v2/metrics/wait.io.table"
+	"github.com/block/blip/v2/test"
 	_ "github.com/go-sql-driver/mysql"
 	"github.com/go-test/deep"
 )

@@ -7,7 +7,7 @@ import (
 	"database/sql"
 	"strings"
 
-	"github.com/cashapp/blip/v2"
+	"github.com/block/blip/v2"
 )
 
 const (

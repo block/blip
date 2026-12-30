@@ -5,7 +5,7 @@ package status_test
 import (
 	"testing"
 
-	"github.com/cashapp/blip/v2/status"
+	"github.com/block/blip/v2/status"
 )
 
 func TestStatus(t *testing.T) {

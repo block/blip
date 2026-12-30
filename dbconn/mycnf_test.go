@@ -7,8 +7,8 @@ import (
 
 	"github.com/stretchr/testify/assert"
 
-	"github.com/cashapp/blip/v2"
-	"github.com/cashapp/blip/v2/dbconn"
+	"github.com/block/blip/v2"
+	"github.com/block/blip/v2/dbconn"
 )
 
 func TestParseMyCnf(t *testing.T) {

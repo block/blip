@@ -8,7 +8,7 @@ import (
 
 	"github.com/aws/aws-sdk-go-v2/service/rds"
 
-	"github.com/cashapp/blip/v2"
+	"github.com/block/blip/v2"
 )
 
 type RDSClient interface {

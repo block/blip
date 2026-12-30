@@ -11,10 +11,10 @@ import (
 	"testing"
 	"time"
 
-	"github.com/cashapp/blip/v2"
-	"github.com/cashapp/blip/v2/plan"
-	"github.com/cashapp/blip/v2/status"
-	"github.com/cashapp/blip/v2/test/mock"
+	"github.com/block/blip/v2"
+	"github.com/block/blip/v2/plan"
+	"github.com/block/blip/v2/status"
+	"github.com/block/blip/v2/test/mock"
 )
 
 // faultTestEngine returns an engine for monitorId with one level that collects

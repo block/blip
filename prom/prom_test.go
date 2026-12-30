@@ -8,10 +8,10 @@ import (
 	"testing"
 	"time"
 
-	"github.com/cashapp/blip/v2"
-	"github.com/cashapp/blip/v2/prom"
-	"github.com/cashapp/blip/v2/test"
-	"github.com/cashapp/blip/v2/test/mock"
+	"github.com/block/blip/v2"
+	"github.com/block/blip/v2/prom"
+	"github.com/block/blip/v2/test"
+	"github.com/block/blip/v2/test/mock"
 )
 
 func TestAPI(t *testing.T) {

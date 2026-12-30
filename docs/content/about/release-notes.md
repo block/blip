@@ -23,7 +23,7 @@ As described in the [Blip versioning guidelines](https://github.com/block/blip/b
 
 To upgrade an integration:
 
-1. Update imports from `github.com/cashapp/blip/...` to `github.com/cashapp/blip/v2/...` and require `github.com/cashapp/blip/v2 v2.1.0` or later.
+1. Update imports from `github.com/cashapp/blip/...` to `github.com/block/blip/v2/...` and require the newest `github.com/block/blip/v2`. For v2.1.0, use `github.com/cashapp/blip/v2/...` instead: it was released before the module was renamed.
 2. Replace `dbconn.Credentials` with `blip.DbCredentials` and update any `dbconn.CredentialFunc` implementations.
 3. Accept the new variadic options argument when storing or wrapping `dbconn.NewConnFactory`; ordinary two-argument calls continue to compile.
 4. Capture the parameter slice returned by `DataSizeQuery`, `TableSizeQuery`, and `TableIoWaitQuery`, and pass it to the database query call.
@@ -69,6 +69,7 @@ Default sink HTTP clients now have a 10-second whole-request timeout plus bounde
 * **Behavior change:** Changed the default MySQL connection factory to wait up to 30s (`dbconn.DefaultCredentialTimeout`) for a monitor's first credentials. Previously it waited 500ms, so AWS Secrets Manager or IAM auth credentials often failed on the first try with `request canceled, context deadline exceeded` when the AWS SDK first had to fetch AWS credentials (for example, EKS IRSA plus a cross-account `AssumeRole`). The monitor retried, but loading shared plans from `plans.table` failed, so Blip exited at startup. Added the `dbconn.WithCredentialTimeout` option to change it; a negative value panics. A monitor stopped while it waits for credentials can take up to the credential timeout to stop. If its plans are in a table, it can take twice that, because loading them makes another connection. Blip startup can wait up to the credential timeout when it loads shared plans from `plans.table`. When no monitors are configured and the top-level `aws` config sets `iam-auth` or `password-secret`, local auto-detect can also wait up to the credential timeout for each user and socket it tries. Zero disables the timeout, so a hung credentials source can block a monitor stop or Blip startup indefinitely.
 * Fixed `aws.Secret.GetSecretPayload`, `aws.Secret.GetSecret`, and `blip.DefaultPasswordSecretParser`, which formatted errors with `%s`, and `aws.ConfigFactory.Make`, which dropped the IMDS error when AWS region auto-detection failed. Callers couldn't use `errors.As` or `errors.Is` to detect the underlying error, such as `*aws.RequestCanceledError` or a Secrets Manager API error type. They now wrap the error; error messages are unchanged.
 * Fixed the `repl` collector on MySQL 8.1–8.4 (with patch below 22, including MySQL 8.4 and Aurora MySQL 8.4) and MySQL 9.x+. Previously it checked `major == 8 && patch >= 22`, so it kept running `SHOW SLAVE STATUS` (removed in MySQL 8.4) and reading `Master_Host`. `Prepare` now probes `SHOW REPLICA STATUS` directly, falls back to `SHOW SLAVE STATUS` on syntax error (1064), returns an error on unexpected probe errors so the engine retries `Prepare` with backoff, and `Collect` reads `Source_Host` when present else `Master_Host`. Also fixed `sqlutil.MySQLVersion` and `sqlutil.MySQLVersionGTE` to handle parse errors without panicking, accept 4-part version strings, and strip whitespace and distribution suffixes (such as `-log` and Debian/Ubuntu MariaDB suffixes) before parsing and comparing versions.
+* **Breaking change for programs that import Blip:** Renamed the Go module from `github.com/cashapp/blip/v2` to `github.com/block/blip/v2`, to match the GitHub repository. Replace the old path with the new one in every import, in `go.mod`, and in any `-ldflags "-X ..."` build flag, which has no effect if its path is wrong. v2.1.0 and older versions remain available at the old path, but the `go` command can't upgrade the old path to a newer version. A program must not import both paths: Go treats them as different packages, so types don't match, and collectors or sinks registered with one are unknown to the other. Metrics, config, and plans are unchanged.
 * Changed the minimum Go version from 1.24 to 1.26 for programs that import Blip. Blip itself builds and is tested with Go 1.27.
 
 ### v2.1.0 (10 Aug 2026)
@@ -108,7 +109,7 @@ But delta counters are implicitly stateful: interval 1 is required before interv
 Serial level collection solves the order problem but then requires new handling for long-running domains.
 Engine v2 handles all collection cases (normal and edge) correctly and consistently.
 
-As per the [Blip versioning guidelines](https://github.com/cashapp/blip/blob/main/CONTRIBUTING.md#versioning), this new series is ***not*** entirely backwards-compatible with v1.1 due to these changes:
+As per the [Blip versioning guidelines](https://github.com/block/blip/blob/main/CONTRIBUTING.md#versioning), this new series is ***not*** entirely backwards-compatible with v1.1 due to these changes:
 
 |# |Component|v1.0|v1.1|
 |--|---------|----|----|
@@ -130,7 +131,7 @@ func(metrics []*blip.Metrics) error {
 }
 ```
 
-2. If using an integration that works with Blip events, see [event/list.go](https://github.com/cashapp/blip/blob/main/event/list.go) for the new event names.
+2. If using an integration that works with Blip events, see [event/list.go](https://github.com/block/blip/blob/main/event/list.go) for the new event names.
 
 ### v1.2.1 (19 Jul 2024)
 
@@ -163,7 +164,7 @@ A quick summary of what's new in this series:
 * The Datadog sink sends delta counters, which is what Datadog expects.
 * The repl.lag collector defaults to MySQL 8.x Performance Schema replication tables.
 
-As per the [Blip versioning guidelines](https://github.com/cashapp/blip/blob/main/CONTRIBUTING.md#versioning), this new series is ***not*** entirely backwards-compatible with v1.0 due to these changes:
+As per the [Blip versioning guidelines](https://github.com/block/blip/blob/main/CONTRIBUTING.md#versioning), this new series is ***not*** entirely backwards-compatible with v1.0 due to these changes:
 
 |# |Component|v1.0|v1.1|
 |--|---------|----|----|

@@ -8,7 +8,7 @@ import (
 	"testing"
 	"time"
 
-	"github.com/cashapp/blip/v2/test/mock"
+	"github.com/block/blip/v2/test/mock"
 )
 
 func TestCollectReturnsDeadlineExceeded(t *testing.T) {

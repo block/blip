@@ -8,8 +8,8 @@ import (
 	"path/filepath"
 	"testing"
 
-	"github.com/cashapp/blip/v2"
-	"github.com/cashapp/blip/v2/dbconn"
+	"github.com/block/blip/v2"
+	"github.com/block/blip/v2/dbconn"
 )
 
 func TestCredentialsPreserveMySQLMyCnfPrecedence(t *testing.T) {

@@ -12,10 +12,10 @@ import (
 
 	"github.com/stretchr/testify/assert"
 
-	"github.com/cashapp/blip/v2"
-	"github.com/cashapp/blip/v2/heartbeat"
-	"github.com/cashapp/blip/v2/test"
-	"github.com/cashapp/blip/v2/test/mock"
+	"github.com/block/blip/v2"
+	"github.com/block/blip/v2/heartbeat"
+	"github.com/block/blip/v2/test"
+	"github.com/block/blip/v2/test/mock"
 )
 
 func TestPrepareForSingleLevelAndNoSourceOnMySQL80(t *testing.T) {

@@ -37,7 +37,7 @@ config.LoadDefaultConfig(ctx, config.WithRegion("..."))
 
 Section [Region](#region) above explains how the region is auto-detected or configured.
 
-Use the [`blip.AWSConfigFactory`](https://pkg.go.dev/github.com/cashapp/blip/v2#AWSConfigFactory) to load a custome AWS configuration (which includes the credentials).
+Use the [`blip.AWSConfigFactory`](https://pkg.go.dev/github.com/block/blip/v2#AWSConfigFactory) to load a custome AWS configuration (which includes the credentials).
 See [Develop / Intergration API]({{< ref "/develop/integration-api" >}}) for more information.
 
 ## Authentication
@@ -129,7 +129,7 @@ It works with Blip, but Blip ignores the connection fields like `host` and `port
 {{< /hint >}}
 
 If you embed Blip and use a different secret payload shape, set the
-[`blip.Plugins.ParsePasswordSecret`](https://pkg.go.dev/github.com/cashapp/blip/v2#Plugins)
+[`blip.Plugins.ParsePasswordSecret`](https://pkg.go.dev/github.com/block/blip/v2#Plugins)
 callback before calling `Server.Boot`.
 The callback receives one raw payload: `SecretString` bytes when present, otherwise `SecretBinary` bytes.
 It should set the password and, if needed, username on the credentials value passed to it.
@@ -154,6 +154,6 @@ Replace `999999999999` with your AWS account ID, and replace `blip-password-ABCD
 
 ## TLS
 
-When connecting an Amazon RDS instances (RDS or Aurora), Blip automatically detects and enables TLS using the Amazon RDS global CA, which is hard-coded into Blip at the end of [`blip/aws/rds.go`](https://github.com/cashapp/blip/blob/main/aws/rds.go).
+When connecting an Amazon RDS instances (RDS or Aurora), Blip automatically detects and enables TLS using the Amazon RDS global CA, which is hard-coded into Blip at the end of [`blip/aws/rds.go`](https://github.com/block/blip/blob/main/aws/rds.go).
 
 You can disable this by explicitly setting any [`config.tls`]({{< ref "/config/config-file#tls" >}}) variable, or by setting [`config.aws.disable-auto-tls`]({{< ref "/config/config-file#disable-auto-tls" >}}) to true.

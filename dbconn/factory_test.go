@@ -10,9 +10,9 @@ import (
 	"testing"
 	"time"
 
-	"github.com/cashapp/blip/v2"
-	"github.com/cashapp/blip/v2/dbconn"
-	"github.com/cashapp/blip/v2/test"
+	"github.com/block/blip/v2"
+	"github.com/block/blip/v2/dbconn"
+	"github.com/block/blip/v2/test"
 )
 
 func sysvar(db *sql.DB, name string) (string, error) {

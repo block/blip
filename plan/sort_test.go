@@ -10,9 +10,9 @@ import (
 
 	"github.com/stretchr/testify/assert"
 
-	"github.com/cashapp/blip/v2"
-	"github.com/cashapp/blip/v2/plan"
-	defaultPlan "github.com/cashapp/blip/v2/plan/default"
+	"github.com/block/blip/v2"
+	"github.com/block/blip/v2/plan"
+	defaultPlan "github.com/block/blip/v2/plan/default"
 )
 
 // --------------------------------------------------------------------------

@@ -16,7 +16,7 @@ import (
 	"github.com/aws/aws-sdk-go-v2/credentials"
 	"github.com/aws/aws-sdk-go-v2/service/secretsmanager/types"
 
-	blipAWS "github.com/cashapp/blip/v2/aws"
+	blipAWS "github.com/block/blip/v2/aws"
 )
 
 func testSecretsManager(t *testing.T, handler http.HandlerFunc) aws.Config {

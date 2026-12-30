@@ -15,7 +15,7 @@ For examples are given that demonstrate common situations.
 To build Blip from source:
 
 ```bash
-git clone git@github.com:cashapp/blip.git
+git clone git@github.com:block/blip.git
 cd blip
 git checkout latest
 cd bin/blip
@@ -190,9 +190,9 @@ import (
 
     "gopkg.in/yaml.v2"
 
-    "github.com/cashapp/blip/v2"
-    "github.com/cashapp/blip/v2/server"
-    "github.com/cashapp/blip/v2/sink"
+    "github.com/block/blip/v2"
+    "github.com/block/blip/v2/server"
+    "github.com/block/blip/v2/sink"
 )
 
 type YAML struct{}

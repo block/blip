@@ -16,11 +16,11 @@ import (
 
 	"gopkg.in/yaml.v2"
 
-	"github.com/cashapp/blip/v2"
-	"github.com/cashapp/blip/v2/event"
-	"github.com/cashapp/blip/v2/metrics"
-	default_plan "github.com/cashapp/blip/v2/plan/default"
-	"github.com/cashapp/blip/v2/sqlutil"
+	"github.com/block/blip/v2"
+	"github.com/block/blip/v2/event"
+	"github.com/block/blip/v2/metrics"
+	default_plan "github.com/block/blip/v2/plan/default"
+	"github.com/block/blip/v2/sqlutil"
 )
 
 // Meta is a blip.Plan plus metadata.

@@ -7,7 +7,7 @@ import (
 	"os"
 	"testing"
 
-	"github.com/cashapp/blip/v2/test"
+	"github.com/block/blip/v2/test"
 )
 
 // TestMain fails the run if a heartbeat reader is still running after all

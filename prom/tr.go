@@ -7,8 +7,8 @@ import (
 
 	"github.com/prometheus/client_golang/prometheus"
 
-	"github.com/cashapp/blip/v2"
-	"github.com/cashapp/blip/v2/prom/tr"
+	"github.com/block/blip/v2"
+	"github.com/block/blip/v2/prom/tr"
 )
 
 type DomainTranslator interface {

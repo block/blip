@@ -12,9 +12,9 @@ import (
 	"github.com/prometheus/client_golang/prometheus"
 	"github.com/prometheus/common/expfmt"
 
-	"github.com/cashapp/blip/v2"
-	"github.com/cashapp/blip/v2/event"
-	"github.com/cashapp/blip/v2/prom"
+	"github.com/block/blip/v2"
+	"github.com/block/blip/v2/event"
+	"github.com/block/blip/v2/prom"
 )
 
 // Exporter emulates a Prometheus mysqld_exporter. It implements prom.Exporter.

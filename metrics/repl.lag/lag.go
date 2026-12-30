@@ -10,8 +10,8 @@ import (
 	"strconv"
 	"time"
 
-	"github.com/cashapp/blip/v2"
-	"github.com/cashapp/blip/v2/heartbeat"
+	"github.com/block/blip/v2"
+	"github.com/block/blip/v2/heartbeat"
 )
 
 const (

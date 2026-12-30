@@ -9,7 +9,7 @@ import (
 	"strings"
 	"time"
 
-	"github.com/cashapp/blip/v2"
+	"github.com/block/blip/v2"
 )
 
 // Sink logs metrics.

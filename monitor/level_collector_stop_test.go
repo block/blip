@@ -12,10 +12,10 @@ import (
 	"testing"
 	"time"
 
-	"github.com/cashapp/blip/v2"
-	"github.com/cashapp/blip/v2/plan"
-	"github.com/cashapp/blip/v2/status"
-	"github.com/cashapp/blip/v2/test/mock"
+	"github.com/block/blip/v2"
+	"github.com/block/blip/v2/plan"
+	"github.com/block/blip/v2/status"
+	"github.com/block/blip/v2/test/mock"
 )
 
 // runStopLCO runs an LCO with one collector, calls ready to wait until it's

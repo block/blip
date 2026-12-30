@@ -12,9 +12,9 @@ import (
 
 	//"github.com/stretchr/testify/assert"
 
-	"github.com/cashapp/blip/v2"
-	blipAWS "github.com/cashapp/blip/v2/aws"
-	"github.com/cashapp/blip/v2/test/mock"
+	"github.com/block/blip/v2"
+	blipAWS "github.com/block/blip/v2/aws"
+	"github.com/block/blip/v2/test/mock"
 )
 
 func TestRDSClient(t *testing.T) {

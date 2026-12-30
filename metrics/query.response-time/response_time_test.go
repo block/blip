@@ -7,9 +7,9 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/cashapp/blip/v2"
-	"github.com/cashapp/blip/v2/sqlutil"
-	"github.com/cashapp/blip/v2/test"
+	"github.com/block/blip/v2"
+	"github.com/block/blip/v2/sqlutil"
+	"github.com/block/blip/v2/test"
 )
 
 func TestPrepareDefaultsToP999(t *testing.T) {

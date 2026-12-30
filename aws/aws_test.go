@@ -10,7 +10,7 @@ import (
 
 	"github.com/aws/aws-sdk-go-v2/feature/ec2/imds"
 
-	"github.com/cashapp/blip/v2"
+	"github.com/block/blip/v2"
 )
 
 func TestConfigFactoryWrapsRegionError(t *testing.T) {

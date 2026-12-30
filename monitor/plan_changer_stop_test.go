@@ -10,8 +10,8 @@ import (
 	"testing"
 	"time"
 
-	"github.com/cashapp/blip/v2/ha"
-	"github.com/cashapp/blip/v2/status"
+	"github.com/block/blip/v2/ha"
+	"github.com/block/blip/v2/status"
 )
 
 // offlineTestDriver is a fake SQL driver that can't connect, so the PCH sees

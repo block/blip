@@ -2,7 +2,7 @@
 
 ## Reporting a Vulnerability
 
-File an [issue](https://github.com/cashapp/blip/issues) with the `security` label.
+File an [issue](https://github.com/block/blip/issues) with the `security` label.
 As with any issue, please include all the relevant information: `blip` version, setup/configuration, details of the security issue, and so on.
 We will assess the issue and prioritize the fix based on the severity off the issue.
 

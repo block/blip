@@ -8,7 +8,7 @@ import (
 	"net/http/httptest"
 	"testing"
 
-	"github.com/cashapp/blip/v2/monitor"
+	"github.com/block/blip/v2/monitor"
 )
 
 func TestWriteStartResult(t *testing.T) {

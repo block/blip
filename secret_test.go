@@ -8,7 +8,7 @@ import (
 	"errors"
 	"testing"
 
-	"github.com/cashapp/blip/v2"
+	"github.com/block/blip/v2"
 )
 
 func TestDefaultPasswordSecretParser(t *testing.T) {

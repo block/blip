@@ -27,7 +27,7 @@ func TestRDSClient(t *testing.T) {
 					DBClusterIdentifier:  aws.String("rds-001"),
 					Endpoint: &types.Endpoint{
 						Address: aws.String("rds1"),
-						Port:    3306,
+						Port:    aws.Int32(3306),
 					},
 
 					EngineVersion:    aws.String("v8.0.0"),
@@ -39,12 +39,18 @@ func TestRDSClient(t *testing.T) {
 					DBClusterIdentifier:  aws.String("rds-001"),
 					Endpoint: &types.Endpoint{
 						Address: aws.String("rds2"),
-						Port:    3307,
+						Port:    aws.Int32(3307),
 					},
 
 					EngineVersion:    aws.String("v8.0.0"),
 					AvailabilityZone: aws.String("us-west-2a"),
 					DBInstanceStatus: aws.String("fantastic"),
+				},
+				{
+					// No port yet, so it must be skipped
+					DBInstanceIdentifier: aws.String("rds3"),
+					Endpoint:             &types.Endpoint{Address: aws.String("rds3")},
+					DBInstanceStatus:     aws.String("creating"),
 				},
 			},
 		},

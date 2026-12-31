@@ -14,15 +14,15 @@ import (
 	"syscall"
 	"time"
 
-	"github.com/cashapp/blip/v2"
-	"github.com/cashapp/blip/v2/aws"
-	"github.com/cashapp/blip/v2/dbconn"
-	"github.com/cashapp/blip/v2/event"
-	"github.com/cashapp/blip/v2/metrics"
-	"github.com/cashapp/blip/v2/monitor"
-	"github.com/cashapp/blip/v2/plan"
-	"github.com/cashapp/blip/v2/sink"
-	"github.com/cashapp/blip/v2/status"
+	"github.com/block/blip/v2"
+	"github.com/block/blip/v2/aws"
+	"github.com/block/blip/v2/dbconn"
+	"github.com/block/blip/v2/event"
+	"github.com/block/blip/v2/metrics"
+	"github.com/block/blip/v2/monitor"
+	"github.com/block/blip/v2/plan"
+	"github.com/block/blip/v2/sink"
+	"github.com/block/blip/v2/status"
 )
 
 // ControlChans is a convenience function to return arguments for Run.

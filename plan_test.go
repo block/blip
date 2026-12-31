@@ -10,9 +10,9 @@ import (
 
 	"github.com/go-test/deep"
 
-	"github.com/cashapp/blip/v2"
-	"github.com/cashapp/blip/v2/plan/default"
-	"github.com/cashapp/blip/v2/test"
+	"github.com/block/blip/v2"
+	"github.com/block/blip/v2/plan/default"
+	"github.com/block/blip/v2/test"
 )
 
 // --------------------------------------------------------------------------

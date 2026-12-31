@@ -2,7 +2,7 @@
 ---
 
 Collectors are low-level components that collect metrics for [domains]({{< ref "/metrics/domains" >}}).
-See [metrics/status.global/global.go](https://github.com/cashapp/blip/blob/main/metrics/status.global/global.go) for a reference example with extensive code comments.
+See [metrics/status.global/global.go](https://github.com/block/blip/blob/main/metrics/status.global/global.go) for a reference example with extensive code comments.
 
 {{< toc >}}
 
@@ -82,7 +82,7 @@ By contrast, separate domains makes it easier to develop, test, explain, and use
 * [`repl.lag`]({{< ref "/metrics/domains#repllag" >}}) measures and collects replication lag from [Blip heartbeat]({{< ref "config/heartbeat" >}})
 
 We subdomain for Blip organization judiciously.
-If you're making a custom collector that you want to merge upstream (into public Blip), be sure to [file an issue](https://github.com/cashapp/blip/issues) and discuss with us first.
+If you're making a custom collector that you want to merge upstream (into public Blip), be sure to [file an issue](https://github.com/block/blip/issues) and discuss with us first.
 
 ## Metric Names
 
@@ -110,7 +110,7 @@ The metric name is always the last field (split on `.`).
 
 ## Code
 
-Example [https://github.com/cashapp/blip/tree/main/examples/integrate](https://github.com/cashapp/blip/tree/main/examples/integrate) shows how to create a custom metrics collector for domain "foo".
+Example [https://github.com/block/blip/tree/main/examples/integrate](https://github.com/block/blip/tree/main/examples/integrate) shows how to create a custom metrics collector for domain "foo".
 The high-level work is:
 
 1. Implement `blip.Collector` and `blip.CollectorFactory`

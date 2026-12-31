@@ -13,8 +13,8 @@ import (
 	"time"
 
 	"github.com/DataDog/datadog-api-client-go/v2/api/datadog"
-	"github.com/cashapp/blip/v2"
-	"github.com/cashapp/blip/v2/test/mock"
+	"github.com/block/blip/v2"
+	"github.com/block/blip/v2/test/mock"
 	"github.com/stretchr/testify/require"
 )
 

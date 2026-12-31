@@ -8,14 +8,14 @@ import (
 	"testing"
 	"time"
 
-	"github.com/cashapp/blip/v2"
-	"github.com/cashapp/blip/v2/aws"
-	"github.com/cashapp/blip/v2/dbconn"
-	"github.com/cashapp/blip/v2/plan"
-	"github.com/cashapp/blip/v2/sink"
-	"github.com/cashapp/blip/v2/status"
-	"github.com/cashapp/blip/v2/test"
-	"github.com/cashapp/blip/v2/test/mock"
+	"github.com/block/blip/v2"
+	"github.com/block/blip/v2/aws"
+	"github.com/block/blip/v2/dbconn"
+	"github.com/block/blip/v2/plan"
+	"github.com/block/blip/v2/sink"
+	"github.com/block/blip/v2/status"
+	"github.com/block/blip/v2/test"
+	"github.com/block/blip/v2/test/mock"
 )
 
 // counterLoader returns a Loader that loads the monitor configs returned by

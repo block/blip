@@ -14,14 +14,14 @@ import (
 
 	"gopkg.in/yaml.v2"
 
-	"github.com/cashapp/blip/v2"
-	"github.com/cashapp/blip/v2/aws"
-	"github.com/cashapp/blip/v2/dbconn"
-	"github.com/cashapp/blip/v2/event"
-	"github.com/cashapp/blip/v2/ha"
-	"github.com/cashapp/blip/v2/plan"
-	"github.com/cashapp/blip/v2/sink"
-	"github.com/cashapp/blip/v2/status"
+	"github.com/block/blip/v2"
+	"github.com/block/blip/v2/aws"
+	"github.com/block/blip/v2/dbconn"
+	"github.com/block/blip/v2/event"
+	"github.com/block/blip/v2/ha"
+	"github.com/block/blip/v2/plan"
+	"github.com/block/blip/v2/sink"
+	"github.com/block/blip/v2/status"
 )
 
 // LoadFunc is a callback that matches blip.Plugin.LoadMonitors.

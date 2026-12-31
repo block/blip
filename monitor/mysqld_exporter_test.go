@@ -6,10 +6,10 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/cashapp/blip/v2"
-	"github.com/cashapp/blip/v2/monitor"
-	"github.com/cashapp/blip/v2/plan/default"
-	"github.com/cashapp/blip/v2/test"
+	"github.com/block/blip/v2"
+	"github.com/block/blip/v2/monitor"
+	"github.com/block/blip/v2/plan/default"
+	"github.com/block/blip/v2/test"
 )
 
 func TestProm(t *testing.T) {

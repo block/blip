@@ -5,7 +5,7 @@ package main
 import (
 	"log"
 
-	"github.com/cashapp/blip/v2/server"
+	"github.com/block/blip/v2/server"
 )
 
 func main() {

@@ -9,9 +9,9 @@ import (
 	dsndriver "github.com/go-mysql/hotswap-dsn-driver"
 	"github.com/go-sql-driver/mysql"
 
-	"github.com/cashapp/blip/v2"
-	"github.com/cashapp/blip/v2/credentials"
-	"github.com/cashapp/blip/v2/event"
+	"github.com/block/blip/v2"
+	"github.com/block/blip/v2/credentials"
+	"github.com/block/blip/v2/event"
 )
 
 func init() {

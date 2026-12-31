@@ -28,16 +28,16 @@ It has many features and capabilities, but what really matters is that it [solve
 
 ## GitHub Repo
 
-[https://github.com/cashapp/blip](https://github.com/cashapp/blip)
+[https://github.com/block/blip](https://github.com/block/blip)
 
 Official releases are tagged with version.
 Only the latest version is stable and supported.
 
 ## Support
 
-For bugs and general issues, please create a new [GitHub issue](https://github.com/cashapp/blip/issues).
+For bugs and general issues, please create a new [GitHub issue](https://github.com/block/blip/issues).
 
-If submitting code changes, please also see the [contributing guide](https://github.com/cashapp/blip/blob/main/CONTRIBUTING.md).
+If submitting code changes, please also see the [contributing guide](https://github.com/block/blip/blob/main/CONTRIBUTING.md).
 
 ## Release Notes
 

@@ -13,8 +13,8 @@ import (
 
 	"github.com/go-sql-driver/mysql"
 
-	"github.com/cashapp/blip/v2"
-	"github.com/cashapp/blip/v2/test"
+	"github.com/block/blip/v2"
+	"github.com/block/blip/v2/test"
 )
 
 type queryResult struct {

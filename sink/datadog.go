@@ -17,10 +17,10 @@ import (
 	"github.com/DataDog/datadog-api-client-go/v2/api/datadogV2"
 	"github.com/DataDog/datadog-go/v5/statsd"
 
-	"github.com/cashapp/blip/v2"
-	"github.com/cashapp/blip/v2/event"
-	"github.com/cashapp/blip/v2/sink/tr"
-	"github.com/cashapp/blip/v2/status"
+	"github.com/block/blip/v2"
+	"github.com/block/blip/v2/event"
+	"github.com/block/blip/v2/sink/tr"
+	"github.com/block/blip/v2/status"
 )
 
 var portRe = regexp.MustCompile(`:\d+$`)

@@ -14,9 +14,9 @@ import (
 
 	"github.com/go-sql-driver/mysql"
 
-	"github.com/cashapp/blip/v2"
-	"github.com/cashapp/blip/v2/heartbeat"
-	"github.com/cashapp/blip/v2/status"
+	"github.com/block/blip/v2"
+	"github.com/block/blip/v2/heartbeat"
+	"github.com/block/blip/v2/status"
 )
 
 // writeTestDriver is a fake SQL driver for the heartbeat writer: every write

@@ -6,7 +6,7 @@ import (
 	"context"
 	"testing"
 
-	"github.com/cashapp/blip/v2/test"
+	"github.com/block/blip/v2/test"
 )
 
 func TestFloat64(t *testing.T) {

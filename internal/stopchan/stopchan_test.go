@@ -6,7 +6,7 @@ import (
 	"testing"
 	"time"
 
-	"github.com/cashapp/blip/v2/internal/stopchan"
+	"github.com/block/blip/v2/internal/stopchan"
 )
 
 func TestSleep(t *testing.T) {

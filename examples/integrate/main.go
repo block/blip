@@ -6,10 +6,10 @@ import (
 	"log"
 	"time"
 
-	"github.com/cashapp/blip/v2"
-	"github.com/cashapp/blip/v2/heartbeat"
-	"github.com/cashapp/blip/v2/metrics"
-	"github.com/cashapp/blip/v2/server"
+	"github.com/block/blip/v2"
+	"github.com/block/blip/v2/heartbeat"
+	"github.com/block/blip/v2/metrics"
+	"github.com/block/blip/v2/server"
 )
 
 func main() {

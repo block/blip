@@ -10,8 +10,8 @@ import (
 	"fmt"
 	"os"
 
-	"github.com/cashapp/blip/v2"
-	blipaws "github.com/cashapp/blip/v2/aws"
+	"github.com/block/blip/v2"
+	blipaws "github.com/block/blip/v2/aws"
 )
 
 // Func returns the database credentials currently available from a configured

@@ -12,11 +12,11 @@ import (
 	"github.com/go-test/deep"
 	"github.com/stretchr/testify/assert"
 
-	"github.com/cashapp/blip/v2"
+	"github.com/block/blip/v2"
 
-	"github.com/cashapp/blip/v2/metrics"
-	"github.com/cashapp/blip/v2/plan"
-	"github.com/cashapp/blip/v2/test/mock"
+	"github.com/block/blip/v2/metrics"
+	"github.com/block/blip/v2/plan"
+	"github.com/block/blip/v2/test/mock"
 )
 
 const externalType blip.DatabaseType = "test-database"

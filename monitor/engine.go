@@ -13,10 +13,10 @@ import (
 	"sync/atomic"
 	"time"
 
-	"github.com/cashapp/blip/v2"
-	"github.com/cashapp/blip/v2/event"
-	"github.com/cashapp/blip/v2/metrics"
-	"github.com/cashapp/blip/v2/status"
+	"github.com/block/blip/v2"
+	"github.com/block/blip/v2/event"
+	"github.com/block/blip/v2/metrics"
+	"github.com/block/blip/v2/status"
 )
 
 // CollectParallel sets how many domains to collect in parallel. Currently, this

@@ -65,7 +65,7 @@ Prometheus `mysqld_exporter` emulation and the [`prom-pushgateway`]({{< ref "sin
 
 Compatibility requires a [Prometheus domain translator]({{< ref "/develop/domain-translator#prometheus-translator" >}}) .
 Additional domains can be enabled if there is demand for this feature.
-[File an issue](https://github.com/cashapp/blip/issues) to request and discuss, or submit a PR.
+[File an issue](https://github.com/block/blip/issues) to request and discuss, or submit a PR.
 
 ## Plan
 

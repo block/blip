@@ -9,8 +9,8 @@ import (
 	"net"
 	"testing"
 
-	"github.com/cashapp/blip/v2"
-	"github.com/cashapp/blip/v2/test"
+	"github.com/block/blip/v2"
+	"github.com/block/blip/v2/test"
 	_ "github.com/go-sql-driver/mysql"
 )
 

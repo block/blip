@@ -12,8 +12,8 @@ import (
 
 	awsv2 "github.com/aws/aws-sdk-go-v2/aws"
 
-	"github.com/cashapp/blip/v2"
-	"github.com/cashapp/blip/v2/credentials"
+	"github.com/block/blip/v2"
+	"github.com/block/blip/v2/credentials"
 )
 
 type staticAWSConfigFactory struct {

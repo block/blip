@@ -4,10 +4,10 @@ go 1.26.0
 
 toolchain go1.27.5
 
-replace github.com/cashapp/blip/v2 => ../../
+replace github.com/block/blip/v2 => ../../
 
 require (
-	github.com/cashapp/blip/v2 v2.1.0
+	github.com/block/blip/v2 v2.0.0-00010101000000-000000000000
 	gopkg.in/yaml.v2 v2.4.0
 )
 

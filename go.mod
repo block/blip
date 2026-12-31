@@ -1,4 +1,4 @@
-module github.com/cashapp/blip/v2
+module github.com/block/blip/v2
 
 go 1.26.0
 

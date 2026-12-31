@@ -7,9 +7,9 @@ import (
 
 	"gopkg.in/yaml.v2"
 
-	"github.com/cashapp/blip/v2"
-	"github.com/cashapp/blip/v2/server"
-	"github.com/cashapp/blip/v2/sink"
+	"github.com/block/blip/v2"
+	"github.com/block/blip/v2/server"
+	"github.com/block/blip/v2/sink"
 )
 
 type YAML struct{}

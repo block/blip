@@ -13,9 +13,9 @@ import (
 	"github.com/signalfx/golib/v3/datapoint"
 	"github.com/signalfx/golib/v3/sfxclient"
 
-	"github.com/cashapp/blip/v2"
-	"github.com/cashapp/blip/v2/sink/tr"
-	"github.com/cashapp/blip/v2/status"
+	"github.com/block/blip/v2"
+	"github.com/block/blip/v2/sink/tr"
+	"github.com/block/blip/v2/status"
 )
 
 // SignalFx sends metrics to SignalFx.

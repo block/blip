@@ -17,15 +17,15 @@ import (
 
 	"github.com/cenkalti/backoff/v4"
 
-	"github.com/cashapp/blip/v2"
-	"github.com/cashapp/blip/v2/event"
-	"github.com/cashapp/blip/v2/ha"
-	"github.com/cashapp/blip/v2/heartbeat"
-	"github.com/cashapp/blip/v2/internal/stopchan"
-	"github.com/cashapp/blip/v2/plan"
-	"github.com/cashapp/blip/v2/prom"
-	"github.com/cashapp/blip/v2/sink"
-	"github.com/cashapp/blip/v2/status"
+	"github.com/block/blip/v2"
+	"github.com/block/blip/v2/event"
+	"github.com/block/blip/v2/ha"
+	"github.com/block/blip/v2/heartbeat"
+	"github.com/block/blip/v2/internal/stopchan"
+	"github.com/block/blip/v2/plan"
+	"github.com/block/blip/v2/prom"
+	"github.com/block/blip/v2/sink"
+	"github.com/block/blip/v2/status"
 )
 
 // Monitor monitors one database target. The monitor is a high-level component

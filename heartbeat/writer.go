@@ -8,10 +8,10 @@ import (
 	"fmt"
 	"time"
 
-	"github.com/cashapp/blip/v2"
-	"github.com/cashapp/blip/v2/internal/stopchan"
-	"github.com/cashapp/blip/v2/sqlutil"
-	"github.com/cashapp/blip/v2/status"
+	"github.com/block/blip/v2"
+	"github.com/block/blip/v2/internal/stopchan"
+	"github.com/block/blip/v2/sqlutil"
+	"github.com/block/blip/v2/status"
 )
 
 const BLIP_TABLE_DDL = `CREATE TABLE IF NOT EXISTS heartbeat (

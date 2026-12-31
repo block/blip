@@ -367,16 +367,12 @@ func TestDatadogMetricsErrorResponseFromAPI(t *testing.T) {
 }
 
 func TestDatadogInDeltaSink(t *testing.T) {
-	callCount := 0
 	metricCount := 50
-	trCount := 0
 	collectedMetrics := map[string]float64{}
 
 	httpClient := &http.Client{
 		Transport: &mock.Transport{
 			RoundTripFunc: func(r *http.Request) (*http.Response, error) {
-				callCount++
-
 				var payload datadogV2.MetricPayload
 				body, _ := r.GetBody()
 				defer body.Close()
@@ -401,7 +397,6 @@ func TestDatadogInDeltaSink(t *testing.T) {
 	require.NoError(t, err)
 	ddSink.tr = &mock.Tr{
 		TranslateFunc: func(domain, metric string) string {
-			trCount++
 			return fmt.Sprintf("%s.%s", domain, metric)
 		},
 	}

@@ -13,12 +13,10 @@ import (
 )
 
 // Sink logs metrics.
-type logSink struct {
-	monitorId string
-}
+type logSink struct{}
 
 func NewLogSink(monitorId string) (logSink, error) {
-	return logSink{monitorId: monitorId}, nil
+	return logSink{}, nil
 }
 
 func (s logSink) Send(ctx context.Context, m *blip.Metrics) error {

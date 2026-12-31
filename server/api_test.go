@@ -26,8 +26,6 @@ import (
 )
 
 type testAPI struct {
-	cfg blip.Config
-	api *server.API
 	ts  *httptest.Server
 	url string
 }
@@ -52,8 +50,6 @@ func setup(t *testing.T) testAPI {
 	}
 
 	return testAPI{
-		cfg: cfg,
-		api: api,
 		ts:  ts,
 		url: fmt.Sprintf("http://%s", u.Host),
 	}

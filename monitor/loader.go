@@ -109,8 +109,6 @@ type Loader struct {
 	stopping    map[string]*stoppingMonitor
 	stopTimeout time.Duration
 
-	stopChan     chan struct{}
-	doneChan     chan struct{}
 	rdsLoader    aws.RDSLoader
 	startMonitor func(blip.ConfigMonitor) bool
 }
@@ -147,8 +145,6 @@ func NewLoader(args LoaderArgs) *Loader {
 		Mutex:           &sync.Mutex{},
 		stopping:        map[string]*stoppingMonitor{},
 		stopTimeout:     stopTimeout,
-		stopChan:        make(chan struct{}),
-		doneChan:        make(chan struct{}),
 		startMonitor:    startMonitor,
 	}
 }
@@ -433,7 +429,7 @@ func (ml *Loader) load(ctx context.Context) (diff, error) {
 	}
 
 	// Second, monitors from the monitor files
-	newConfigs, err = ml.loadFiles(ctx)
+	newConfigs, err = ml.loadFiles()
 	if err != nil {
 		return diff, err
 	}
@@ -457,11 +453,7 @@ func (ml *Loader) load(ctx context.Context) (diff, error) {
 
 	// Last, local monitors auto-detected
 	if len(validConfigs) == 0 && !ml.cfg.MonitorLoader.Local.DisableAuto {
-		newConfigs, err = ml.loadLocal(ctx)
-		if err != nil {
-			return diff, err
-		}
-		if err := ml.save(newConfigs, validConfigs); err != nil {
+		if err := ml.save(ml.loadLocal(ctx), validConfigs); err != nil {
 			return diff, err
 		}
 	}
@@ -584,7 +576,7 @@ func (ml *Loader) makeMonitor(cfg blip.ConfigMonitor) (*Monitor, error) {
 
 // loadFiles loads monitors from config.monitor-loader.files, if any. It only
 // loads the files; it doesn't validate--that's done in save().
-func (ml *Loader) loadFiles(ctx context.Context) ([]blip.ConfigMonitor, error) {
+func (ml *Loader) loadFiles() ([]blip.ConfigMonitor, error) {
 	if len(ml.cfg.MonitorLoader.Files) == 0 {
 		return nil, nil
 	}
@@ -606,8 +598,8 @@ func (ml *Loader) loadFiles(ctx context.Context) ([]blip.ConfigMonitor, error) {
 	return mons, nil
 }
 
-// loadLocal auto-detects local MySQL instances.
-func (ml *Loader) loadLocal(ctx context.Context) ([]blip.ConfigMonitor, error) {
+// loadLocal auto-detects local MySQL instances. It returns nil if there are none.
+func (ml *Loader) loadLocal(ctx context.Context) []blip.ConfigMonitor {
 	status.Blip("monitor-loader", "auto-detect local")
 
 	// Auto-detect using default MySQL username (config.mysql.username),
@@ -643,7 +635,7 @@ USERS:
 			}
 
 			// Connected via socket
-			return []blip.ConfigMonitor{moncfg}, nil
+			return []blip.ConfigMonitor{moncfg}
 		}
 
 		// -------------------------------------------------------------------
@@ -658,10 +650,10 @@ USERS:
 			continue USERS
 		}
 
-		return []blip.ConfigMonitor{moncfg}, nil
+		return []blip.ConfigMonitor{moncfg}
 	}
 
-	return nil, nil
+	return nil
 }
 
 func (ml *Loader) testLocal(bg context.Context, moncfg blip.ConfigMonitor) error {

@@ -52,7 +52,6 @@ type change struct {
 
 // planChanger is the implementation of PlanChanger.
 type planChanger struct {
-	cfg       blip.ConfigPlanChange
 	monitorId string
 	db        *sql.DB
 	lco       LevelCollector
@@ -60,13 +59,11 @@ type planChanger struct {
 	// --
 	*sync.Mutex
 	states  map[string]change
-	prev    state
 	curr    state
 	pending state
 	first   bool
 	event   event.MonitorReceiver
 	retry   *backoff.ExponentialBackOff
-	lerr    error
 }
 
 func NewPlanChanger(args PlanChangerArgs) *planChanger {
@@ -97,14 +94,12 @@ func NewPlanChanger(args PlanChangerArgs) *planChanger {
 
 	return &planChanger{
 		monitorId: args.MonitorId,
-		cfg:       args.Config,
 		db:        args.DB,
 		lco:       args.LCO,
 		ha:        args.HA,
 		// --
 		Mutex:   &sync.Mutex{},
 		states:  states,
-		prev:    state{},
 		curr:    state{state: blip.STATE_OFFLINE},
 		pending: state{},
 		first:   true,
@@ -200,7 +195,6 @@ func (pch *planChanger) checkState(ctx context.Context) {
 			blip.Debug(err.Error())
 			return // ok to ignore error; see comments on lcoChangePlan
 		}
-		pch.prev = pch.curr
 		pch.curr = pch.pending
 		pch.pending.ts = time.Time{}
 		pch.pending.state = blip.STATE_NONE
@@ -215,7 +209,6 @@ func (pch *planChanger) checkState(ctx context.Context) {
 			blip.Debug(err.Error())
 			return // ok to ignore error; see comments on lcoChangePlan
 		}
-		pch.prev = pch.curr
 		pch.curr = state{
 			state: obsv,
 			ts:    now,

@@ -28,7 +28,6 @@ const DEFAULT_CHRONOSPHERE_URL = "http://127.0.0.1:3030/openmetrics/write"
 // Chronosphere sends metrics to Chronosphere (https://chronosphere.io) using OpenMetrics.
 type Chronosphere struct {
 	monitorId string
-	tags      map[string]string
 	// --
 	url      string
 	labels   []*om.Label
@@ -40,7 +39,6 @@ type Chronosphere struct {
 func NewChronosphere(monitorId string, opts, tags map[string]string) (*Chronosphere, error) {
 	s := &Chronosphere{
 		monitorId: monitorId,
-		tags:      tags,
 		// --
 		url:   DEFAULT_CHRONOSPHERE_URL,
 		event: event.MonitorReceiver{MonitorId: monitorId},

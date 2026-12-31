@@ -235,7 +235,7 @@ func (m *Monitor) runLoop(stopChan, doneChan chan struct{}) {
 		default:
 		}
 
-		m.setErr(err, false)
+		m.setErr(err)
 		if err != nil {
 			if !stopchan.Sleep(stopChan, m.retry.NextBackOff()) {
 				return
@@ -299,7 +299,7 @@ func (m *Monitor) startup(stopChan chan struct{}) (err error) {
 	for {
 		status.Monitor(m.monitorId, status.MONITOR, "making DB/DSN (not connecting)")
 		dbProvider, db, dsnRedacted, err := m.makeDB()
-		m.setErr(err, false)
+		m.setErr(err)
 		if err == nil { // success
 			m.runMux.Lock()
 			m.db = db
@@ -321,7 +321,7 @@ func (m *Monitor) startup(stopChan chan struct{}) (err error) {
 	for {
 		status.Monitor(m.monitorId, status.MONITOR, "loading plans")
 		err := m.planLoader.LoadMonitor(m.cfg, m.dbMaker)
-		m.setErr(err, false)
+		m.setErr(err)
 		if err == nil { // success
 			break
 		}
@@ -644,7 +644,7 @@ func (m *Monitor) stopRun(runChan chan struct{}, caller string) {
 	m.stop(false, caller)
 }
 
-func (m *Monitor) setErr(err error, isPanic bool) {
+func (m *Monitor) setErr(err error) {
 	if err != nil {
 		m.event.Error(event.MONITOR_ERROR, err.Error())
 		status.Monitor(m.monitorId, "error:"+status.MONITOR, "error: %s", err)
@@ -657,7 +657,7 @@ func (m *Monitor) panic(r interface{}) {
 	b := make([]byte, 4096)
 	n := runtime.Stack(b, false)
 	errMsg := fmt.Errorf("PANIC: %s: %s\n%s", m.monitorId, r, string(b[0:n]))
-	m.setErr(errMsg, true)
+	m.setErr(errMsg)
 }
 
 // registerSinkCounters registers the monitor status counters of sinks that

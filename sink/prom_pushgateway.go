@@ -12,7 +12,6 @@ import (
 	"github.com/prometheus/common/expfmt"
 
 	"github.com/block/blip/v2"
-	"github.com/block/blip/v2/event"
 	"github.com/block/blip/v2/prom"
 	"github.com/block/blip/v2/status"
 )
@@ -21,7 +20,6 @@ import (
 type PromPushgateway struct {
 	monitorId string
 	// --
-	event   event.MonitorReceiver
 	pusher  *push.Pusher
 	metrics *blip.Metrics
 }
@@ -38,7 +36,6 @@ func NewPromPushgateway(monitorId string, opts, tags map[string]string) (*PromPu
 	}
 	s := &PromPushgateway{
 		monitorId: monitorId,
-		event:     event.MonitorReceiver{MonitorId: monitorId},
 	}
 	r := prometheus.NewRegistry()
 	r.MustRegister(s)

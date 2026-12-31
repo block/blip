@@ -19,7 +19,6 @@ import (
 
 // Exporter emulates a Prometheus mysqld_exporter. It implements prom.Exporter.
 type Exporter struct {
-	cfg    blip.ConfigExporter
 	plan   blip.Plan
 	engine *Engine
 	// --
@@ -34,7 +33,6 @@ var _ prom.Exporter = Exporter{}
 
 func NewExporter(cfg blip.ConfigExporter, plan blip.Plan, engine *Engine) *Exporter {
 	e := &Exporter{
-		cfg:          cfg,
 		plan:         plan,
 		engine:       engine,
 		promRegistry: prometheus.NewRegistry(),

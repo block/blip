@@ -3,9 +3,12 @@
 package dbconn_test
 
 import (
+	"os"
+	"path/filepath"
 	"testing"
 
 	"github.com/stretchr/testify/assert"
+	"github.com/stretchr/testify/require"
 
 	"github.com/block/blip/v2"
 	"github.com/block/blip/v2/dbconn"
@@ -65,4 +68,30 @@ func TestParseMyCnfTLSVerifyCA(t *testing.T) {
 	}
 	assert.Equal(t, expectCfg, gotCfg)
 	assert.Equal(t, expectTLS, gotTLS)
+}
+
+// TestParseMyCnfPassword checks that # and ; begin a comment, except in quotes,
+// same as the mysql CLI.
+func TestParseMyCnfPassword(t *testing.T) {
+	tests := []struct {
+		value  string
+		expect string
+	}{
+		{`pass`, `pass`},
+		{`"pass"`, `pass`},
+		{`pass # comment`, `pass`},
+		{`"pa#ss"`, `pa#ss`},
+		{`'pa;ss'`, `pa;ss`},
+		{`"pa #ss" # comment`, `pa #ss`},
+	}
+	for _, tt := range tests {
+		t.Run(tt.value, func(t *testing.T) {
+			file := filepath.Join(t.TempDir(), "my.cnf")
+			require.NoError(t, os.WriteFile(file, []byte("[client]\npassword="+tt.value+"\nuser=U\n"), 0o600))
+			cfg, _, err := dbconn.ParseMyCnf(file)
+			require.NoError(t, err)
+			assert.Equal(t, tt.expect, cfg.Password)
+			assert.Equal(t, "U", cfg.Username)
+		})
+	}
 }

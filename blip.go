@@ -8,7 +8,8 @@ import (
 	"database/sql"
 	"encoding/json"
 	"fmt"
-	"log"
+	"io"
+	"log/slog"
 	"math"
 	"net/http"
 	"os"
@@ -250,16 +251,35 @@ const (
 
 var (
 	Debugging = false
-	debugLog  = log.New(os.Stderr, "", log.LstdFlags|log.Lmicroseconds)
+	debugLog  = newDebugHandler(os.Stderr)
 )
 
+// newDebugHandler returns a handler that writes debug messages as text, with
+// only the base name of the source file.
+func newDebugHandler(w io.Writer) slog.Handler {
+	return slog.NewTextHandler(w, &slog.HandlerOptions{
+		AddSource: true,
+		Level:     slog.LevelDebug,
+		ReplaceAttr: func(_ []string, a slog.Attr) slog.Attr {
+			if src, ok := a.Value.Any().(*slog.Source); ok {
+				a.Value = slog.StringValue(fmt.Sprintf("%s:%d", path.Base(src.File), src.Line))
+			}
+			return a
+		},
+	})
+}
+
+// Debug prints a debug message to STDERR if Debugging is true. The format and
+// arguments are the same as fmt.Printf.
 func Debug(msg string, v ...any) {
 	if !Debugging {
 		return
 	}
-	_, file, line, _ := runtime.Caller(1)
-	msg = fmt.Sprintf("DEBUG %s:%d %s", path.Base(file), line, msg)
-	debugLog.Printf(msg, v...)
+	// Log a record, not with slog.Debug, so its source is the caller of this func
+	var pcs [1]uintptr
+	runtime.Callers(2, pcs[:]) // skip runtime.Callers and this func
+	r := slog.NewRecord(time.Now(), slog.LevelDebug, fmt.Sprintf(msg, v...), pcs[0])
+	_ = debugLog.Handle(context.Background(), r) // nowhere to report an error writing to STDERR
 }
 
 // True returns true if b is non-nil and true.

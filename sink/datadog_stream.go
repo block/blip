@@ -60,7 +60,7 @@ func (s *Datadog) SendWithCheckpoint(ctx context.Context, metrics *blip.Metrics,
 		totalValues += len(values)
 	}
 	if totalValues == 0 {
-		blip.Debug("%s: zero metric values collect: %s", metrics)
+		blip.Debug("%s: zero metric values collected at %s", s.monitorId, metrics.Begin)
 		return nil, nil
 	}
 

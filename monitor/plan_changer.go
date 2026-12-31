@@ -192,7 +192,7 @@ func (pch *planChanger) checkState(ctx context.Context) {
 		// Change state: current -> pending
 		if err := pch.lcoChangePlan(pch.pending.state, pch.pending.plan); err != nil {
 			pch.setErr(err)
-			blip.Debug(err.Error())
+			blip.Debug("%s", err)
 			return // ok to ignore error; see comments on lcoChangePlan
 		}
 		pch.curr = pch.pending
@@ -206,7 +206,7 @@ func (pch *planChanger) checkState(ctx context.Context) {
 		pch.first = false
 		if err := pch.lcoChangePlan(obsv, pch.states[obsv].plan); err != nil {
 			pch.setErr(err)
-			blip.Debug(err.Error())
+			blip.Debug("%s", err)
 			return // ok to ignore error; see comments on lcoChangePlan
 		}
 		pch.curr = state{
@@ -263,7 +263,7 @@ func (pch *planChanger) state(ctx context.Context) string {
 	}
 	pch.setErr(err)
 	if err != nil {
-		blip.Debug(err.Error())
+		blip.Debug("%s", err)
 		return blip.STATE_OFFLINE
 	}
 

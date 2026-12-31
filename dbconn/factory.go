@@ -8,7 +8,7 @@ import (
 	"database/sql"
 	"fmt"
 	"io/fs"
-	"log"
+	"log/slog"
 	"os"
 	"os/exec"
 	"regexp"
@@ -230,7 +230,7 @@ func (f factory) Make(cfg blip.ConfigMonitor) (*sql.DB, string, error) {
 				// Don't interrupt the password reload if we have an error loading TLS.
 				// If there was a change we will get an error when trying to re-connect
 				// so log the error and continue
-				log.Printf("Error reloading TLS settings: %v", err)
+				slog.Error("cannot reload TLS settings", "monitor-id", blipConfig.MonitorId, "error", err)
 
 				return creds, nil
 			}
@@ -240,7 +240,7 @@ func (f factory) Make(cfg blip.ConfigMonitor) (*sql.DB, string, error) {
 			// which may generate an error when Blip tries to reconnect.
 			if tlsConfig != nil {
 				if err := mysql.RegisterTLSConfig(blipConfig.MonitorId, tlsConfig); err != nil {
-					log.Printf("Error reloading TLS settings: %v", err)
+					slog.Error("cannot reload TLS settings", "monitor-id", blipConfig.MonitorId, "error", err)
 					return creds, nil
 				}
 				blip.Debug("%s: Re-registring TLS", blipConfig.MonitorId)
@@ -407,7 +407,7 @@ func socketList() string {
 	cmd := exec.CommandContext(context.Background(), "sh", "-c", "netstat -f unix | grep mysql | grep -v mysqlx | awk '{print $NF}'")
 	output, err := cmd.Output()
 	if err != nil {
-		blip.Debug(err.Error())
+		blip.Debug("%s", err)
 	}
 	return string(output)
 }

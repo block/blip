@@ -184,7 +184,7 @@ func (s *Datadog) send(ctx context.Context, m *blip.Metrics, allowCheckpoint boo
 	// Return nil is no metric values. This happens when collection runs but
 	// MySQL is offline (or some other error), so metrics were collected.
 	if n == 0 {
-		blip.Debug("%s: zero metric values collect: %s", m)
+		blip.Debug("%s: zero metric values collected at %s", s.monitorId, m.Begin)
 		return nil
 	}
 	if !s.dogstatsd && allowCheckpoint {

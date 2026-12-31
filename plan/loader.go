@@ -135,7 +135,7 @@ func (pl *Loader) LoadShared(cfg blip.ConfigPlans, dbMaker blip.DbFactory) error
 		blip.Debug("loading shared plans from %v", cfg.Files)
 		plans, err := pl.readPlans(cfg.Files)
 		if err != nil {
-			blip.Debug(err.Error())
+			blip.Debug("%s", err)
 			return err
 		}
 
@@ -386,7 +386,7 @@ func (pl *Loader) readPlans(filePaths []string) ([]Meta, error) {
 
 			fileabs, err := filepath.Abs(file)
 			if err != nil {
-				blip.Debug("%s does not exist (abs), skipping")
+				blip.Debug("cannot get absolute path of %s: %s", file, err)
 				return nil, err
 			}
 

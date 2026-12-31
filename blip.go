@@ -119,7 +119,7 @@ func DefaultPasswordSecretParser(_ context.Context, cfg ConfigMonitor, payload [
 	}
 	credentials.Username = cfg.Username
 
-	var secretPayload map[string]interface{}
+	var secretPayload map[string]any
 	if err := json.Unmarshal(payload, &secretPayload); err != nil {
 		return fmt.Errorf("cannot decode secret as JSON object: %w", err)
 	}
@@ -253,7 +253,7 @@ var (
 	debugLog  = log.New(os.Stderr, "", log.LstdFlags|log.Lmicroseconds)
 )
 
-func Debug(msg string, v ...interface{}) {
+func Debug(msg string, v ...any) {
 	if !Debugging {
 		return
 	}

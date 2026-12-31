@@ -50,6 +50,9 @@ func TestAPI(t *testing.T) {
 	}
 	defer resp.Body.Close()
 	body, err := io.ReadAll(resp.Body)
+	if err != nil {
+		t.Fatal(err)
+	}
 
 	if resp.StatusCode != http.StatusOK {
 		t.Errorf("got HTTP status = %d, expected %d", resp.StatusCode, http.StatusOK)

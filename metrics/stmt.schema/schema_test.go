@@ -40,8 +40,7 @@ func TestSummaryQuery(t *testing.T) {
 func TestCollectMySQL80(t *testing.T) {
 	_, db, err := test.Connection("mysql80")
 	if err != nil {
-		var netErr *net.OpError
-		if errors.As(err, &netErr) {
+		if _, ok := errors.AsType[*net.OpError](err); ok {
 			t.Skipf("mysql80 not running: %v", err)
 		}
 		t.Fatalf("connect to mysql80: %v", err)

@@ -5,6 +5,7 @@ package server
 import (
 	"context"
 	"encoding/json"
+	"errors"
 	"fmt"
 	"html"
 	"net/http"
@@ -85,8 +86,8 @@ func (api *API) Run() error {
 			serr = api.httpServer.ListenAndServe()
 		}()
 		err := <-errChan
-		switch err {
-		case http.ErrServerClosed:
+		switch {
+		case errors.Is(err, http.ErrServerClosed):
 			blip.Debug("shutdown")
 			return nil
 		default:
@@ -104,9 +105,19 @@ func (api *API) config(w http.ResponseWriter, r *http.Request) {
 	blip.Debug("%v", r)
 	q := r.URL.Query()
 	if q.Has("json") {
-		json.NewEncoder(w).Encode(api.cfg)
+		writeJSON(w, api.cfg)
 	} else {
-		yaml.NewEncoder(w).Encode(api.cfg)
+		if err := yaml.NewEncoder(w).Encode(api.cfg); err != nil {
+			blip.Debug("error writing API response: %s", err)
+		}
+	}
+}
+
+// writeJSON writes v as the response body. It's too late to change the response
+// status on error, which usually means that the client closed the connection.
+func writeJSON(w http.ResponseWriter, v any) {
+	if err := json.NewEncoder(w).Encode(v); err != nil {
+		blip.Debug("error writing API response: %s", err)
 	}
 }
 
@@ -121,18 +132,18 @@ func (api *API) registered(w http.ResponseWriter, r *http.Request) {
 		Collectors: metrics.List(),
 		Sinks:      sink.List(),
 	}
-	json.NewEncoder(w).Encode(rl)
+	writeJSON(w, rl)
 }
 
 func (api *API) version(w http.ResponseWriter, r *http.Request) {
 	blip.Debug("%v", r)
-	json.NewEncoder(w).Encode(blip.VERSION)
+	writeJSON(w, blip.VERSION)
 }
 
 func (api *API) debug(w http.ResponseWriter, r *http.Request) {
 	blip.Debug("%v", r)
 	blip.Debugging = !blip.Debugging
-	json.NewEncoder(w).Encode(map[string]bool{"debugging": blip.Debugging})
+	writeJSON(w, map[string]bool{"debugging": blip.Debugging})
 }
 
 // --------------------------------------------------------------------------
@@ -146,14 +157,14 @@ func (api *API) monitors(w http.ResponseWriter, r *http.Request) {
 	for i := range m {
 		ml[m[i].MonitorId()] = m[i].DSN() // redacted
 	}
-	json.NewEncoder(w).Encode(ml)
+	writeJSON(w, ml)
 }
 
 func (api *API) monitorsReload(w http.ResponseWriter, r *http.Request) {
 	blip.Debug("%v", r)
 	if err := api.monitorLoader.Load(context.Background()); err != nil {
-		switch err {
-		case monitor.ErrStopLoss:
+		switch {
+		case errors.Is(err, monitor.ErrStopLoss):
 			http.Error(w, "Stop-loss prevented reloading; see Blip error log for details", http.StatusPreconditionFailed)
 		default:
 			errMsg := html.EscapeString(fmt.Sprintf("Error reloading monitors: %s", err))
@@ -184,7 +195,7 @@ func (api *API) monitorsStart(w http.ResponseWriter, r *http.Request) {
 // writeStartResult writes the response to POST /monitors/start for the result
 // of Loader.TryStart. monitorId is only for messages.
 func writeStartResult(w http.ResponseWriter, monitorId string, res monitor.StartResult, err error) {
-	if err == monitor.ErrMonitorNotLoaded {
+	if errors.Is(err, monitor.ErrMonitorNotLoaded) {
 		// Removed by a reload after api.monitorId found it
 		http.Error(w, fmt.Sprintf("monitor %s not loaded", html.EscapeString(monitorId)), http.StatusNotFound)
 		return
@@ -231,17 +242,17 @@ func (api *API) monitorsStop(w http.ResponseWriter, r *http.Request) {
 func (api *API) status(w http.ResponseWriter, r *http.Request) {
 	blip.Debug("%v", r)
 	status.Blip("uptime", "%d", int(time.Since(api.startTs).Seconds()))
-	json.NewEncoder(w).Encode(status.ReportBlip())
+	writeJSON(w, status.ReportBlip())
 }
 
 func (api *API) statusMonitors(w http.ResponseWriter, r *http.Request) {
 	blip.Debug("%v", r)
-	json.NewEncoder(w).Encode(status.ReportMonitors())
+	writeJSON(w, status.ReportMonitors())
 }
 
 func (api *API) statusMonitorsCounters(w http.ResponseWriter, r *http.Request) {
 	blip.Debug("%v", r)
-	json.NewEncoder(w).Encode(status.ReportCounters())
+	writeJSON(w, status.ReportCounters())
 }
 
 // --------------------------------------------------------------------------
@@ -265,7 +276,7 @@ func (api *API) monitorId(w http.ResponseWriter, r *http.Request) (string, *moni
 	// Avoid code scanning alert "Log entries created from user input". The
 	// returned ID is only for logging and messages: use mon.MonitorId() to
 	// find the monitor again.
-	monitorId = strings.Replace(monitorId, "\n", "", -1)
-	monitorId = strings.Replace(monitorId, "\r", "", -1)
+	monitorId = strings.ReplaceAll(monitorId, "\n", "")
+	monitorId = strings.ReplaceAll(monitorId, "\r", "")
 	return monitorId, mon, true
 }

@@ -57,7 +57,7 @@ func heartbreatRows(db *sql.DB) ([]hbRows, error) {
 		}
 		hbrows = append(hbrows, r)
 	}
-	return hbrows, nil
+	return hbrows, rows.Err()
 }
 
 // --------------------------------------------------------------------------
@@ -143,7 +143,7 @@ func TestWriter(t *testing.T) {
 
 	// Heartbeat row should't be too far in past, else it might not be a row
 	// that this test just wrote
-	elapsed := time.Now().Sub(gotRows[0].ts).Seconds()
+	elapsed := time.Since(gotRows[0].ts).Seconds()
 	if elapsed > 1.0 {
 		t.Errorf("heartbeat ts older than 1.0 second: %s (now=%s)", gotRows[0].ts, now)
 	}
@@ -235,7 +235,7 @@ func TestReader(t *testing.T) {
 	case <-timeout:
 		t.Fatal("timeout waiting for LagWaiter")
 	}
-	waited := time.Now().Sub(t0)
+	waited := time.Since(t0)
 	waitedMs := waited.Milliseconds()
 	if waitedMs < 200 || waitedMs > 300 {
 		t.Errorf("waited %d ms, expected between 200 and 300 ms", waitedMs)

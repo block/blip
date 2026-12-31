@@ -23,7 +23,7 @@ type AutoInc struct {
 	db *sql.DB
 	// --
 	query  map[string]string
-	params map[string][]interface{}
+	params map[string][]any
 }
 
 // Verify collector implements blip.Collector interface.
@@ -34,7 +34,7 @@ func NewAutoInc(db *sql.DB) *AutoInc {
 	return &AutoInc{
 		db:     db,
 		query:  map[string]string{},
-		params: map[string][]interface{}{},
+		params: map[string][]any{},
 	}
 }
 
@@ -146,9 +146,9 @@ func (t *AutoInc) Collect(ctx context.Context, levelName string) ([]blip.MetricV
 		}
 
 		if !isUnsigned {
-			maxSize = maxSize >> 1
+			maxSize >>= 1
 		} else {
-			colType = colType + " unsigned"
+			colType += " unsigned"
 		}
 
 		m := blip.MetricValue{

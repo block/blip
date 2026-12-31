@@ -27,7 +27,7 @@ import (
 )
 
 func init() {
-	//blip.Debugging = true
+	// blip.Debugging = true
 }
 
 var dbs = map[string]*sql.DB{}
@@ -243,7 +243,7 @@ func TestLevelCollector_SinkProcessing(t *testing.T) {
 	gotMetrics := [][]blip.MetricValue{}
 
 	metricValues := [][]blip.MetricValue{}
-	for i := 0; i < 20; i++ {
+	for i := range 20 {
 		metricValues = append(metricValues, []blip.MetricValue{
 			{
 				Name:  "test-metric",
@@ -262,7 +262,7 @@ func TestLevelCollector_SinkProcessing(t *testing.T) {
 			default:
 			}
 			value := metricValues[index]
-			index = index + 1
+			index++
 			if index >= len(metricValues) {
 				index = 0
 			}

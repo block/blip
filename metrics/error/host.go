@@ -81,7 +81,7 @@ func (t *ErrorHost) Prepare(ctx context.Context, plan blip.Plan) (func(), error)
 		if errOpts.truncateOnStartup {
 			err := t.truncate(ctx, level.Name)
 			if err != nil {
-				return nil, fmt.Errorf("failed to truncate table for %s on level %s: %v", t.Domain(), level.Name, err)
+				return nil, fmt.Errorf("failed to truncate table for %s on level %s: %w", t.Domain(), level.Name, err)
 			}
 		}
 	}
@@ -124,7 +124,7 @@ func (t *ErrorHost) read(ctx context.Context, o *errorLevelOptions) ([]blip.Metr
 		errorNum  string
 		errorName string
 		host      string
-		total     map[string]float64 = make(map[string]float64)
+		total     = make(map[string]float64)
 	)
 
 	for rows.Next() {

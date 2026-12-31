@@ -3,7 +3,7 @@
 package errors_test
 
 import (
-	"fmt"
+	stderrors "errors"
 	"testing"
 
 	"github.com/block/blip/v2"
@@ -46,7 +46,7 @@ func TestTruncateErrorZero(t *testing.T) {
 		},
 	}
 
-	testErr := fmt.Errorf(TRUNCATE_ERR_STR)
+	testErr := stderrors.New(TRUNCATE_ERR_STR)
 	stopValue := false
 	truncatePolicy := errors.NewTruncateErrorPolicy("report,zero,retry")
 
@@ -61,7 +61,7 @@ func TestTruncateErrorZero(t *testing.T) {
 		t.Error(diff)
 	}
 
-	for i := 0; i < 5; i++ {
+	for i := range 5 {
 		returnedMetrics, err = truncatePolicy.TruncateError(testErr, &stopValue, collectedMetrics)
 		if stopValue {
 			t.Errorf("Stop value should be false but it is true")
@@ -119,7 +119,7 @@ func TestTruncateErrorZeroDrop(t *testing.T) {
 		},
 	}
 
-	testErr := fmt.Errorf(TRUNCATE_ERR_STR)
+	testErr := stderrors.New(TRUNCATE_ERR_STR)
 	stopValue := false
 	truncatePolicy := errors.NewTruncateErrorPolicy("report,drop,retry")
 
@@ -134,7 +134,7 @@ func TestTruncateErrorZeroDrop(t *testing.T) {
 		t.Error(diff)
 	}
 
-	for i := 0; i < 5; i++ {
+	for i := range 5 {
 		returnedMetrics, err = truncatePolicy.TruncateError(testErr, &stopValue, collectedMetrics)
 		if stopValue {
 			t.Errorf("Stop value should be false but it is true")
@@ -192,7 +192,7 @@ func TestTruncateErrorZeroStopIgnore(t *testing.T) {
 		},
 	}
 
-	testErr := fmt.Errorf(TRUNCATE_ERR_STR)
+	testErr := stderrors.New(TRUNCATE_ERR_STR)
 	stopValue := false
 	truncatePolicy := errors.NewTruncateErrorPolicy("ignore,drop,stop")
 
@@ -207,7 +207,7 @@ func TestTruncateErrorZeroStopIgnore(t *testing.T) {
 		t.Error(diff)
 	}
 
-	returnedMetrics, err = truncatePolicy.TruncateError(testErr, &stopValue, collectedMetrics)
+	_, err = truncatePolicy.TruncateError(testErr, &stopValue, collectedMetrics)
 	if !stopValue {
 		t.Errorf("Stop value should be true but it is false")
 	}
@@ -285,7 +285,7 @@ func TestTruncateErrorSkipTruncateReportOnce(t *testing.T) {
 		},
 	}
 
-	testErr := fmt.Errorf(TRUNCATE_ERR_STR)
+	testErr := stderrors.New(TRUNCATE_ERR_STR)
 	stopValue := false
 	truncatePolicy := errors.NewTruncateErrorPolicy("report-once,drop,retry")
 	truncatePolicy.SkipTruncate()
@@ -296,7 +296,7 @@ func TestTruncateErrorSkipTruncateReportOnce(t *testing.T) {
 	}
 
 	// The first truncate error is still reported once
-	if _, err := truncatePolicy.TruncateError(testErr, &stopValue, collectedMetrics); err != testErr {
+	if _, err := truncatePolicy.TruncateError(testErr, &stopValue, collectedMetrics); !stderrors.Is(err, testErr) {
 		t.Errorf("Expected error %v but got: %v", testErr, err)
 	}
 	if _, err := truncatePolicy.TruncateError(testErr, &stopValue, collectedMetrics); err != nil {

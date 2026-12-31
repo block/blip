@@ -82,7 +82,7 @@ func init() {
 
 type tableOptions struct {
 	query             string
-	params            []interface{}
+	params            []any
 	schema            bool
 	truncate          bool
 	truncateTimeout   time.Duration
@@ -227,7 +227,7 @@ LEVEL:
 
 		if truncateTimeout, ok := dom.Options[OPT_TRUNCATE_TIMEOUT]; ok && o.truncate {
 			if duration, err := time.ParseDuration(truncateTimeout); err != nil {
-				return nil, fmt.Errorf("Invalid truncate duration: %v", err)
+				return nil, fmt.Errorf("Invalid truncate duration: %w", err)
 			} else {
 				o.truncateTimeout = duration
 			}
@@ -292,7 +292,7 @@ func (t *Table) Collect(ctx context.Context, levelName string) ([]blip.MetricVal
 	return metrics, nil
 }
 
-func (t *Table) collectQuery(ctx context.Context, query string, params []interface{}, metricType byte, schema bool) ([]blip.MetricValue, error) {
+func (t *Table) collectQuery(ctx context.Context, query string, params []any, metricType byte, schema bool) ([]blip.MetricValue, error) {
 	rows, err := t.db.QueryContext(ctx, query, params...)
 	if err != nil {
 		return nil, err
@@ -303,7 +303,7 @@ func (t *Table) collectQuery(ctx context.Context, query string, params []interfa
 		metrics []blip.MetricValue
 		dbName  string
 		tblName string
-		values  []interface{}
+		values  []any
 	)
 
 	cols, err := rows.Columns()
@@ -311,7 +311,7 @@ func (t *Table) collectQuery(ctx context.Context, query string, params []interfa
 		return nil, fmt.Errorf("Failed to get columns for wait.io.table: %w", err)
 	}
 
-	values = make([]interface{}, len(cols))
+	values = make([]any, len(cols))
 	values[0] = new(string)
 	values[1] = new(string)
 

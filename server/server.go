@@ -108,19 +108,19 @@ func (s *Server) Boot(env blip.Env, plugins blip.Plugins, factories blip.Factori
 	}
 
 	// Set global debug var first because all code calls blip.Debug
-	blip.Debugging = s.cmdline.Options.Debug
+	blip.Debugging = s.cmdline.Debug
 	blip.Debug("blip %s %+v", blip.VERSION, s.cmdline)
 
 	// Return early (don't boot/run) --help, --verison, and --print-domains
-	if s.cmdline.Options.Help {
+	if s.cmdline.Help {
 		printHelp()
 		os.Exit(0)
 	}
-	if s.cmdline.Options.Version {
+	if s.cmdline.Version {
 		fmt.Println("blip", blip.VERSION)
 		os.Exit(0)
 	}
-	if s.cmdline.Options.PrintDomains {
+	if s.cmdline.PrintDomains {
 		fmt.Fprintf(os.Stdout, "%s", metrics.PrintDomains())
 		os.Exit(0)
 	}
@@ -130,7 +130,7 @@ func (s *Server) Boot(env blip.Env, plugins blip.Plugins, factories blip.Factori
 	// ----------------------------------------------------------------------
 
 	startTs := time.Now()
-	event.SetReceiver(event.Log{All: s.cmdline.Options.Log})
+	event.SetReceiver(event.Log{All: s.cmdline.Log})
 	event.Sendf(event.BOOT_START, "blip %s", blip.VERSION) // very first event
 
 	status.Blip("started", "%s", blip.FormatTime(startTs))
@@ -155,11 +155,11 @@ func (s *Server) Boot(env blip.Env, plugins blip.Plugins, factories blip.Factori
 		// If default file doesn't exist, then Blip will run with a
 		// full default config (i.e. the zero config).
 		required := true
-		if s.cmdline.Options.Config == "" {
-			s.cmdline.Options.Config = blip.DEFAULT_CONFIG_FILE
+		if s.cmdline.Config == "" {
+			s.cmdline.Config = blip.DEFAULT_CONFIG_FILE
 			required = false
 		}
-		s.cfg, err = blip.LoadConfig(s.cmdline.Options.Config, blip.DefaultConfig(), required)
+		s.cfg, err = blip.LoadConfig(s.cmdline.Config, blip.DefaultConfig(), required)
 
 		// Apply config file on top of defaults, so if a value is set in the config
 		// file, it overrides the default value (if any)
@@ -177,7 +177,7 @@ func (s *Server) Boot(env blip.Env, plugins blip.Plugins, factories blip.Factori
 	}
 	event.Send(event.BOOT_CONFIG_LOADED)
 
-	if s.cmdline.Options.PrintConfig {
+	if s.cmdline.PrintConfig {
 		printYAML(s.cfg)
 	}
 
@@ -215,7 +215,7 @@ func (s *Server) Boot(env blip.Env, plugins blip.Plugins, factories blip.Factori
 		return err
 	}
 
-	if s.cmdline.Options.PrintPlans {
+	if s.cmdline.PrintPlans {
 		s.planLoader.Print()
 	}
 
@@ -236,7 +236,7 @@ func (s *Server) Boot(env blip.Env, plugins blip.Plugins, factories blip.Factori
 		return err
 	}
 
-	if s.cmdline.Options.PrintMonitors {
+	if s.cmdline.PrintMonitors {
 		fmt.Println(s.monitorLoader.Print())
 	}
 
@@ -248,7 +248,7 @@ func (s *Server) Boot(env blip.Env, plugins blip.Plugins, factories blip.Factori
 		blip.Debug("API disabled")
 	}
 
-	event.Sendf(event.BOOT_SUCCESS, "booted in %s, loaded %d monitors", time.Now().Sub(startTs), s.monitorLoader.Count())
+	event.Sendf(event.BOOT_SUCCESS, "booted in %s, loaded %d monitors", time.Since(startTs), s.monitorLoader.Count())
 	return nil // ok to call Run
 }
 
@@ -256,7 +256,7 @@ func (s *Server) Run(stopChan, doneChan chan struct{}) error {
 	defer close(doneChan)
 
 	// Return if --run=false (boot blip/server but don't run)
-	if !s.cmdline.Options.Run {
+	if !s.cmdline.Run {
 		return nil
 	}
 	event.Send(event.SERVER_RUN)
@@ -273,7 +273,7 @@ func (s *Server) Run(stopChan, doneChan chan struct{}) error {
 
 	// Run API, restart on panic
 	if !s.cfg.API.Disable {
-		go s.api.Run()
+		go func() { _ = s.api.Run() }() // always returns nil
 	}
 
 	// Run until caller closes stopChan or blip process catches a signal

@@ -57,7 +57,9 @@ func (api *API) Run() error {
 }
 
 func (api *API) Stop() {
-	api.srv.Shutdown(context.Background())
+	if err := api.srv.Shutdown(context.Background()); err != nil {
+		blip.Debug("%s: error stopping prom API: %s", api.monitorId, err)
+	}
 }
 
 func (api *API) metricsHandler(w http.ResponseWriter, r *http.Request) {
@@ -67,5 +69,7 @@ func (api *API) metricsHandler(w http.ResponseWriter, r *http.Request) {
 	}
 	w.Header().Set("Content-Type", "text/plain; charset=utf-8")
 	w.WriteHeader(http.StatusOK)
-	io.WriteString(w, expo)
+	if _, err := io.WriteString(w, expo); err != nil {
+		blip.Debug("%s: error writing metrics: %s", api.monitorId, err)
+	}
 }

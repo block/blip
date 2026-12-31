@@ -73,8 +73,7 @@ func TestMakeCredentialTimeoutOption(t *testing.T) {
 
 	// The SDK error must survive wrapping so callers can tell a timeout or
 	// cancellation from, e.g., a bad secret
-	var canceled *aws.RequestCanceledError
-	if !errors.As(err, &canceled) {
+	if _, ok := errors.AsType[*aws.RequestCanceledError](err); !ok {
 		t.Errorf("errors.As(%v, *aws.RequestCanceledError) = false, expected true", err)
 	}
 	if !errors.Is(err, context.DeadlineExceeded) {

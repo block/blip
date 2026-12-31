@@ -92,8 +92,7 @@ func TestDefaultPasswordSecretParserNilCredentials(t *testing.T) {
 
 func TestDefaultPasswordSecretParserWrapsDecodeError(t *testing.T) {
 	err := blip.DefaultPasswordSecretParser(context.Background(), blip.ConfigMonitor{}, []byte(`not-json`), &blip.DbCredentials{})
-	var syntaxErr *json.SyntaxError
-	if !errors.As(err, &syntaxErr) {
+	if _, ok := errors.AsType[*json.SyntaxError](err); !ok {
 		t.Errorf("errors.As(%v, *json.SyntaxError) = false, expected true", err)
 	}
 }

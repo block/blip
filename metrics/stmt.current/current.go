@@ -104,7 +104,7 @@ LEVEL:
 		}
 		d, err := time.ParseDuration(threshold)
 		if err != nil {
-			return nil, fmt.Errorf("invalid %s value '%s': %v", OPT_THRESHOLD, threshold, err)
+			return nil, fmt.Errorf("invalid %s value '%s': %w", OPT_THRESHOLD, threshold, err)
 		}
 		t := float64(d.Microseconds())
 		if t < 1.0 {

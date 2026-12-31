@@ -17,9 +17,9 @@ const (
 	AND T.AUTO_INCREMENT IS NOT NULL`
 )
 
-func AutoIncrementQuery(set map[string]string) (string, []interface{}, error) {
+func AutoIncrementQuery(set map[string]string) (string, []any, error) {
 	var where string
-	var params []interface{}
+	var params []any
 	if include := set[OPT_INCLUDE]; include != "" {
 		where, params = setWhere(strings.Split(set[OPT_INCLUDE], ","), true)
 	} else {
@@ -28,36 +28,37 @@ func AutoIncrementQuery(set map[string]string) (string, []interface{}, error) {
 	return base + where, params, nil
 }
 
-func setWhere(tables []string, isInclude bool) (string, []interface{}) {
-	where := " AND ("
+func setWhere(tables []string, isInclude bool) (string, []any) {
+	var where strings.Builder
+	where.WriteString(" AND (")
 	if !isInclude {
-		where = where + "NOT "
+		where.WriteString("NOT ")
 	}
-	var params []interface{} = make([]interface{}, 0)
+	var params = make([]any, 0)
 	for i, excludeTable := range tables {
 		if strings.Contains(excludeTable, ".") {
 			dbAndTable := strings.Split(excludeTable, ".")
 			db := dbAndTable[0]
 			table := dbAndTable[1]
 			if table == "*" {
-				where = where + "(C.TABLE_SCHEMA = ?)"
+				where.WriteString("(C.TABLE_SCHEMA = ?)")
 				params = append(params, db)
 			} else {
-				where = where + "(C.TABLE_SCHEMA = ? AND C.TABLE_NAME = ?)"
+				where.WriteString("(C.TABLE_SCHEMA = ? AND C.TABLE_NAME = ?)")
 				params = append(params, db, table)
 			}
 		} else {
-			where = where + "(C.TABLE_NAME = ?)"
+			where.WriteString("(C.TABLE_NAME = ?)")
 			params = append(params, excludeTable)
 		}
 		if i != (len(tables) - 1) {
 			if isInclude {
-				where = where + " OR "
+				where.WriteString(" OR ")
 			} else {
-				where = where + " AND NOT "
+				where.WriteString(" AND NOT ")
 			}
 		}
 	}
-	where = where + ")"
-	return where, params
+	where.WriteString(")")
+	return where.String(), params
 }

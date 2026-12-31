@@ -22,23 +22,23 @@ const (
 )
 
 type rowScanner interface {
-	Scan(dest ...interface{}) error
+	Scan(dest ...any) error
 }
 
-type queryRowFunc func(context.Context, string, ...interface{}) rowScanner
+type queryRowFunc func(context.Context, string, ...any) rowScanner
 
 // TLS collects metrics for the tls domain.
 type TLS struct {
 	queryRow  queryRowFunc
 	query     string
-	queryArgs []interface{}
+	queryArgs []any
 }
 
 var _ blip.Collector = &TLS{}
 
 func NewTLS(db *sql.DB) *TLS {
 	return &TLS{
-		queryRow: func(ctx context.Context, query string, args ...interface{}) rowScanner {
+		queryRow: func(ctx context.Context, query string, args ...any) rowScanner {
 			return db.QueryRowContext(ctx, query, args...)
 		},
 	}
@@ -97,7 +97,7 @@ LEVEL:
 	err := c.queryRow(ctx, tlsChannelStatusQuery, "mysql_main", "Enabled").Scan(&enabled)
 	if err == nil {
 		c.query = tlsChannelStatusQuery
-		c.queryArgs = []interface{}{"mysql_main", "Enabled"}
+		c.queryArgs = []any{"mysql_main", "Enabled"}
 		return nil, nil
 	}
 
@@ -119,7 +119,7 @@ LEVEL:
 	err = c.queryRow(ctx, haveSSLQuery).Scan(&enabled)
 	if err != nil {
 		if myerr.MySQLErrorCode(tlsChannelStatusErr) == 1142 {
-			return nil, fmt.Errorf("cannot read TLS status: grant SELECT on performance_schema.tls_channel_status (%v); legacy @@have_ssl is unavailable (%v)", tlsChannelStatusErr, err)
+			return nil, fmt.Errorf("cannot read TLS status: grant SELECT on performance_schema.tls_channel_status (%w); legacy @@have_ssl is unavailable (%w)", tlsChannelStatusErr, err)
 		}
 		return nil, fmt.Errorf("cannot read legacy TLS status from @@have_ssl: %w", err)
 	}

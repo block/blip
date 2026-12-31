@@ -77,7 +77,7 @@ func (tr InnoDBMetrics) Translate(values []blip.MetricValue, ch chan<- prom.Metr
 		if subsystem == "buffer_page_io" {
 			match := bufferPageRE.FindStringSubmatch(values[i].Name)
 			if len(match) != 3 {
-				//level.Warn(logger).Log("msg", "innodb_metrics subsystem buffer_page_io returned an invalid name", "name", name)
+				// level.Warn(logger).Log("msg", "innodb_metrics subsystem buffer_page_io returned an invalid name", "name", name)
 				continue
 			}
 			switch match[1] {
@@ -96,22 +96,18 @@ func (tr InnoDBMetrics) Translate(values []blip.MetricValue, ch chan<- prom.Metr
 			match := bufferRE.FindStringSubmatch(values[i].Name)
 			// Many buffer subsystem metrics are not matched, fall through to generic metric.
 			if match != nil {
-				switch match[1] {
-				case "pool_pages":
-					switch match[2] {
-					case "total":
-						// Ignore total, it is an aggregation of the rest.
-						continue
-					case "dirty":
-						// Dirty pages are a separate metric, not in the total.
-						ch <- prom.MustNewConstMetric(
-							infoSchemaBufferPoolPagesDirtyDesc, prom.GaugeValue, values[i].Value,
-						)
-					default:
-						ch <- prom.MustNewConstMetric(
-							infoSchemaBufferPoolPagesDesc, prom.GaugeValue, values[i].Value, match[2],
-						)
-					}
+				switch match[2] {
+				case "total":
+					// Ignore total, it is an aggregation of the rest.
+				case "dirty":
+					// Dirty pages are a separate metric, not in the total.
+					ch <- prom.MustNewConstMetric(
+						infoSchemaBufferPoolPagesDirtyDesc, prom.GaugeValue, values[i].Value,
+					)
+				default:
+					ch <- prom.MustNewConstMetric(
+						infoSchemaBufferPoolPagesDesc, prom.GaugeValue, values[i].Value, match[2],
+					)
 				}
 				continue
 			}

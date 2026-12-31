@@ -3,14 +3,17 @@
 package blip
 
 import (
+	"context"
 	"crypto/tls"
 	"crypto/x509"
 	"fmt"
+	"maps"
 	"net"
 	"net/url"
 	"os"
 	"path/filepath"
 	"regexp"
+	"slices"
 	"strconv"
 	"strings"
 	"time"
@@ -89,7 +92,7 @@ func validFreq(freq, config string) error {
 	}
 	d, err := time.ParseDuration(freq)
 	if err != nil {
-		return fmt.Errorf("invalid config.%s: %s: %s", config, freq, err)
+		return fmt.Errorf("invalid config.%s: %s: %w", config, freq, err)
 	}
 	if d <= 0 {
 		return fmt.Errorf("invalid config.%s: %s (%d): value <= 0; must be greater than zero", config, freq, d)
@@ -115,11 +118,11 @@ func LoadConfig(filePath string, cfg Config, required bool) (Config, error) {
 	bytes, err := os.ReadFile(file)
 	if err != nil {
 		// err includes file name, e.g. "read config file: open <file>: no such file or directory"
-		return Config{}, fmt.Errorf("cannot read config file: %s", err)
+		return Config{}, fmt.Errorf("cannot read config file: %w", err)
 	}
 
 	if err := yaml.UnmarshalStrict(bytes, &cfg); err != nil {
-		return cfg, fmt.Errorf("cannot decode YAML in %s: %s", file, err)
+		return cfg, fmt.Errorf("cannot decode YAML in %s: %w", file, err)
 	}
 
 	return cfg, nil
@@ -290,9 +293,9 @@ func DefaultConfigAPI() ConfigAPI {
 func (c ConfigAPI) Validate() error {
 	// Since API does run and bind until server.Run, we check the bind addr
 	// here to catch an invalid bind during server.Boot
-	ln, err := net.Listen("tcp", c.Bind)
+	ln, err := (&net.ListenConfig{}).Listen(context.Background(), "tcp", c.Bind)
 	if err != nil {
-		return fmt.Errorf("api.bind: %s", err)
+		return fmt.Errorf("api.bind: %w", err)
 	}
 	ln.Close()
 	return nil
@@ -366,12 +369,7 @@ type ConfigMonitorLoaderAWS struct {
 }
 
 func (c ConfigMonitorLoaderAWS) Automatic() bool {
-	for i := range c.Regions {
-		if c.Regions[i] == "auto" {
-			return true
-		}
-	}
-	return false
+	return slices.Contains(c.Regions, "auto")
 }
 
 type ConfigMonitorLoaderLocal struct {
@@ -802,9 +800,7 @@ func (c *ConfigExporter) ApplyDefaults(b Config) {
 		if c.Flags == nil {
 			c.Flags = map[string]string{}
 		}
-		for k, v := range b.Exporter.Flags {
-			c.Flags[k] = v
-		}
+		maps.Copy(c.Flags, b.Exporter.Flags)
 	}
 }
 
@@ -1197,9 +1193,7 @@ func (c ConfigSinks) ApplyDefaults(b Config) {
 			continue
 		}
 		c[bk] = map[string]string{}
-		for k, v := range bv {
-			c[bk][k] = v
-		}
+		maps.Copy(c[bk], bv)
 	}
 }
 

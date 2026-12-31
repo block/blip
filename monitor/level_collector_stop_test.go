@@ -167,7 +167,7 @@ func TestLevelCollectorStopDropsMetricsAfterSend(t *testing.T) {
 	TickerDuration(10*time.Millisecond, time.Second)
 	defer TickerDuration(time.Second, time.Second)
 
-	for i := 0; i < 20; i++ {
+	for i := range 20 {
 		entered := make(chan struct{})
 		release := make(chan struct{})
 		var enteredOnce, releaseOnce sync.Once

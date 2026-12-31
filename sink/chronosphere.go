@@ -208,7 +208,13 @@ func (s *Chronosphere) Send(ctx context.Context, m *blip.Metrics) (lerr error) {
 	buf := bytes.NewBuffer(snappy.Encode(nil, data))
 
 	// Last, HTTP POST the compressed data to Chronosphere collector
-	resp, err := http.Post(s.url, "application/octet-stream", buf)
+	req, err := http.NewRequestWithContext(ctx, http.MethodPost, s.url, buf)
+	if err != nil {
+		lerr = err
+		return // implicit lerr
+	}
+	req.Header.Set("Content-Type", "application/octet-stream")
+	resp, err := http.DefaultClient.Do(req)
 	if err != nil {
 		lerr = err
 		return // implicit lerr
@@ -216,7 +222,7 @@ func (s *Chronosphere) Send(ctx context.Context, m *blip.Metrics) (lerr error) {
 	defer resp.Body.Close()
 	body, err := io.ReadAll(resp.Body)
 	if err != nil {
-		lerr = fmt.Errorf("error reading response to POST: %s", err)
+		lerr = fmt.Errorf("error reading response to POST: %w", err)
 		return // implicit lerr
 	}
 	if resp.StatusCode >= 300 {

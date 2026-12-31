@@ -78,7 +78,7 @@ func BenchmarkDatadogCapacityLongTags(b *testing.B) {
 					tag := strings.Repeat("x", 4096)
 					if !compressible {
 						var text strings.Builder
-						for j := 0; j < 64; j++ {
+						for j := range 64 {
 							fmt.Fprintf(&text, "%x", sha256.Sum256([]byte(fmt.Sprintf("%d/%d", i, j))))
 						}
 						tag = text.String()
@@ -265,17 +265,15 @@ func TestDatadogCapacityConcurrentSend(t *testing.T) {
 	s := capacityAPISender()
 	m := capacityMetrics(61)
 	var wg sync.WaitGroup
-	for i := 0; i < 4; i++ {
-		wg.Add(1)
-		go func() {
-			defer wg.Done()
-			for j := 0; j < 10; j++ {
+	for range 4 {
+		wg.Go(func() {
+			for range 10 {
 				checkpoint, err := s.SendWithCheckpoint(context.Background(), m, nil)
 				if err != nil || checkpoint != nil {
 					t.Errorf("send: %v, %v", checkpoint, err)
 				}
 			}
-		}()
+		})
 	}
 	wg.Wait()
 }
@@ -312,7 +310,7 @@ func TestDatadogCapacityCheckpointDuringQueueOverflow(t *testing.T) {
 	// Enqueuing 61 entries evicts the in-flight item and the first new item.
 	// Its acknowledged prefix must stay accepted, while Retry keeps its normal
 	// newest-first overflow behavior for the remaining queue.
-	for i := 0; i < 61; i++ {
+	for i := range 61 {
 		m := capacityMetrics(1)
 		m.Values["testdomain"][0].Name = fmt.Sprintf("queued_%d", i)
 		require.NoError(t, retry.Send(context.Background(), m))
@@ -326,7 +324,7 @@ func TestDatadogCapacityCheckpointDuringQueueOverflow(t *testing.T) {
 	}
 	require.Len(t, accepted, 62)
 	require.Equal(t, []string{"testdomain.testmetric1", "testdomain.testmetric2"}, accepted[:2])
-	for i := 0; i < 60; i++ {
+	for i := range 60 {
 		require.Equal(t, fmt.Sprintf("testdomain.queued_%d", 60-i), accepted[i+2])
 	}
 	require.Equal(t, -1, retry.top)

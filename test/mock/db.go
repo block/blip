@@ -27,7 +27,7 @@ type contextConnector struct {
 }
 
 func (c contextConnector) Connect(context.Context) (driver.Conn, error) {
-	return contextConn{columns: c.columns}, nil
+	return contextConn(c), nil
 }
 
 func (c contextConnector) Driver() driver.Driver {

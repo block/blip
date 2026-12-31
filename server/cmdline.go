@@ -3,6 +3,7 @@
 package server
 
 import (
+	"errors"
 	"fmt"
 
 	"github.com/alexflint/go-arg"
@@ -46,13 +47,13 @@ func ParseCommandLine(args []string) (CommandLine, error) {
 		return c, err
 	}
 	if err := p.Parse(args); err != nil {
-		switch err {
-		case arg.ErrHelp:
+		switch {
+		case errors.Is(err, arg.ErrHelp):
 			c.Help = true
-		case arg.ErrVersion:
+		case errors.Is(err, arg.ErrVersion):
 			c.Version = true
 		default:
-			return c, fmt.Errorf("Error parsing command line: %s\n", err)
+			return c, fmt.Errorf("Error parsing command line: %w\n", err)
 		}
 	}
 	return c, nil
@@ -77,7 +78,7 @@ func printHelp() {
 	)
 }
 
-func printYAML(v interface{}) {
+func printYAML(v any) {
 	bytes, err := yaml.Marshal(v)
 	if err != nil {
 		fmt.Println(err)

@@ -164,7 +164,7 @@ func (e *Engine) Prepare(ctx context.Context, plan blip.Plan, before, after func
 	err := e.db.PingContext(dbctx)
 	cancel()
 	if err != nil {
-		lerr = fmt.Errorf("while connecting to database: %s", err)
+		lerr = fmt.Errorf("while connecting to database: %w", err)
 		return lerr
 	}
 
@@ -216,7 +216,7 @@ func (e *Engine) Prepare(ctx context.Context, plan blip.Plan, before, after func
 				e.dbProvider,
 			)
 			if err != nil {
-				lerr = fmt.Errorf("while making %s collector: %s", domain, err)
+				lerr = fmt.Errorf("while making %s collector: %w", domain, err)
 				return lerr
 			}
 
@@ -229,7 +229,7 @@ func (e *Engine) Prepare(ctx context.Context, plan blip.Plan, before, after func
 				if cleanup != nil {
 					cleanup()
 				}
-				lerr = fmt.Errorf("while preparing %s/%s/%s: %s", plan.Name, levelName, domain, err)
+				lerr = fmt.Errorf("while preparing %s/%s/%s: %w", plan.Name, levelName, domain, err)
 				return lerr
 			}
 
@@ -377,14 +377,13 @@ func (e *Engine) Collect(emrCtx context.Context, interval uint, levelName string
 		case <-emrCtx.Done():
 			blip.Debug("EMR timeout starting collectors")
 			// @todo skip pending and sweep, goto end?
-			// This break exits only the select, not the loop, so the loop keeps
-			// going: if a collector returns and frees a slot, the select can pick
-			// sem over the expired EMR and start the next domain after the EMR.
+			// This doesn't exit the loop: if a collector returns and frees a slot,
+			// the select can pick sem over the expired EMR and start the next
+			// domain after the EMR.
 			emrTimeout = true
-			break
 		}
 	}
-	notStarted := len(domains) - len(running) // domains that actually didn't start, see break above
+	notStarted := len(domains) - len(running) // domains that actually didn't start, see EMR timeout above
 
 	// Flush metrics from domains NOT started at this level
 	for _, cl := range e.checkAt[levelName] {
@@ -458,11 +457,11 @@ SWEEP:
 	status.Monitor(e.monitorId, status.ENGINE_COLLECT, "%s", coId+": logging errors")
 	errCount := 0
 	for domain, err := range errs {
-		switch err {
-		case blip.ErrMore:
+		switch {
+		case errors.Is(err, blip.ErrMore):
 			status.RemoveComponent(e.monitorId, "error:"+domain)
 			status.Monitor(e.monitorId, "background:"+domain, "at %s for %s", metrics[0].Begin, coId)
-		case nil:
+		case err == nil:
 			status.RemoveComponent(e.monitorId, "error:"+domain)
 			status.RemoveComponent(e.monitorId, "background:"+domain)
 		default:
@@ -685,9 +684,9 @@ func (cl *clutch) collect(m blip.Metrics, sem chan bool) {
 	cl.countTimeout(err)
 	cl.vals = vals
 	cl.err = err
-	cl.flush(err != blip.ErrMore)
+	cl.flush(!errors.Is(err, blip.ErrMore))
 	cl.Unlock()
-	if err != blip.ErrMore {
+	if !errors.Is(err, blip.ErrMore) {
 		return
 	}
 
@@ -699,8 +698,8 @@ func (cl *clutch) collect(m blip.Metrics, sem chan bool) {
 	cl.bg = true
 	bg = true
 	cl.Unlock()
-	for err == blip.ErrMore && err != context.Canceled && err != context.DeadlineExceeded {
-		vals, err = cl.c.Collect(nil, "") // background collect
+	for errors.Is(err, blip.ErrMore) && !errors.Is(err, context.Canceled) && !errors.Is(err, context.DeadlineExceeded) {
+		vals, err = cl.c.Collect(nil, "") //nolint:staticcheck // nil context and no level tell the collector that it's a background collect
 		cl.Lock()
 		if interval < cl.fence {
 			cl.Unlock()

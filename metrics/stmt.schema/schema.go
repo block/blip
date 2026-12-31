@@ -44,7 +44,7 @@ var defaultMetrics = []string{
 
 type config struct {
 	query   string
-	params  []interface{}
+	params  []any
 	metrics []string
 }
 
@@ -109,7 +109,7 @@ func (c *Schema) Collect(ctx context.Context, levelName string) ([]blip.MetricVa
 	for rows.Next() {
 		var schema string
 		counts := make([]float64, len(config.metrics))
-		dest := make([]interface{}, len(counts)+1)
+		dest := make([]any, len(counts)+1)
 		dest[0] = &schema
 		for i := range counts {
 			dest[i+1] = &counts[i]
@@ -132,7 +132,7 @@ func (c *Schema) Collect(ctx context.Context, levelName string) ([]blip.MetricVa
 
 // SummaryQuery selects only known additive counters. The digest catch-all row
 // has no schema, so it cannot be assigned to a schema-level series.
-func SummaryQuery(opts map[string]string, requested []string) (string, []interface{}, []string, error) {
+func SummaryQuery(opts map[string]string, requested []string) (string, []any, []string, error) {
 	if len(requested) == 0 {
 		requested = defaultMetrics
 	}
@@ -173,7 +173,7 @@ func SummaryQuery(opts map[string]string, requested []string) (string, []interfa
 		}
 		schemas = strings.Split(exclude, ",")
 	}
-	params := make([]interface{}, len(schemas))
+	params := make([]any, len(schemas))
 	for i, schema := range schemas {
 		params[i] = strings.TrimSpace(schema)
 	}

@@ -67,7 +67,7 @@ func (t *ErrorGlobal) Prepare(ctx context.Context, plan blip.Plan) (func(), erro
 		if errOpts.truncateOnStartup {
 			err := t.truncate(ctx, level.Name)
 			if err != nil {
-				return nil, fmt.Errorf("failed to truncate table for %s on level %s: %v", t.Domain(), level.Name, err)
+				return nil, fmt.Errorf("failed to truncate table for %s on level %s: %w", t.Domain(), level.Name, err)
 			}
 		}
 	}

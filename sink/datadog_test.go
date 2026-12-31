@@ -11,6 +11,7 @@ import (
 	"testing"
 	"time"
 
+	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
 	"github.com/DataDog/datadog-api-client-go/v2/api/datadogV2"
@@ -42,8 +43,8 @@ func okHttpClient() *http.Client {
 func getBlipCounterMetrics(valuesCount int, metricValue float64, generateDelta bool) *blip.Metrics {
 	values := make([]blip.MetricValue, 0, valuesCount)
 
-	for i := 0; i < valuesCount; i++ {
-		metricType := blip.UNKNOWN
+	for i := range valuesCount {
+		var metricType byte
 		if generateDelta && i%2 == 0 {
 			metricType = blip.DELTA_COUNTER
 		} else {
@@ -72,7 +73,7 @@ func getBlipCounterMetrics(valuesCount int, metricValue float64, generateDelta b
 func getBlipMetrics(valuesCount int, metricType byte, metricValue float64, generateDelta bool) *blip.Metrics {
 	values := make([]blip.MetricValue, 0, valuesCount)
 
-	for i := 0; i < valuesCount; i++ {
+	for i := range valuesCount {
 		values = append(values, blip.MetricValue{
 			Name:  fmt.Sprintf("testmetric%d", i+1),
 			Value: metricValue,
@@ -380,7 +381,7 @@ func TestDatadogInDeltaSink(t *testing.T) {
 				json.Unmarshal(data, &payload)
 
 				for _, metric := range payload.Series {
-					require.Equal(t, 1, len(metric.Points), "metric series should have only 1 metric")
+					require.Len(t, metric.Points, 1, "metric series should have only 1 metric")
 					collectedMetrics[metric.Metric] = *metric.Points[0].Value
 				}
 
@@ -407,7 +408,7 @@ func TestDatadogInDeltaSink(t *testing.T) {
 	err = deltaSink.Send(context.Background(), blipMetricsFirstBatch)
 	require.NoError(t, err)
 	// only half the metrics with Delta counter values should be sent
-	require.Equal(t, metricCount/2, len(collectedMetrics))
+	require.Len(t, collectedMetrics, metricCount/2)
 	expectedMetrics := map[string]float64{}
 	for _, metric := range blipMetricsFirstBatch.Values["testdomain"] {
 		if metric.Type == blip.DELTA_COUNTER {
@@ -429,7 +430,8 @@ func TestDatadogInDeltaSink(t *testing.T) {
 	// simulate a restart
 	blipMetricsThirdBatch := getBlipCounterMetrics(metricCount, 1.0, true)
 	err = deltaSink.Send(context.Background(), blipMetricsThirdBatch)
-	require.Equal(t, metricCount, len(collectedMetrics))
+	require.NoError(t, err)
+	require.Len(t, collectedMetrics, metricCount)
 
 	// reset collected
 	collectedMetrics = map[string]float64{}
@@ -484,7 +486,7 @@ func TestDatadogInDeltaRetrySink(t *testing.T) {
 				json.Unmarshal(data, &payload)
 
 				for _, metric := range payload.Series {
-					require.Equal(t, 1, len(metric.Points), "metric series should have only 1 metric")
+					require.Len(t, metric.Points, 1, "metric series should have only 1 metric")
 					collectedMetrics[metric.Metric] = *metric.Points[0].Value
 				}
 
@@ -529,7 +531,7 @@ func TestDatadogInDeltaRetrySink(t *testing.T) {
 	err = deltaSink.Send(context.Background(), blipMetricsFirstBatch)
 	require.NoError(t, err)
 	// only half the metrics with Delta counter values should be sent
-	require.Equal(t, metricCount/2, len(collectedMetrics))
+	require.Len(t, collectedMetrics, metricCount/2)
 
 	// reset collected
 	collectedMetrics = map[string]float64{}
@@ -546,8 +548,8 @@ func TestDatadogInDeltaRetrySink(t *testing.T) {
 
 	// Launch the deltaSink.Send in a goroutine as it will block otherwise
 	go func() {
-		err = deltaSink.Send(context.Background(), blipMetricsSecondBatch)
-		require.NoError(t, err)
+		err := deltaSink.Send(context.Background(), blipMetricsSecondBatch)
+		assert.NoError(t, err)
 	}()
 
 	// Wait to confirm that the second attempt has started the submission.
@@ -559,6 +561,7 @@ func TestDatadogInDeltaRetrySink(t *testing.T) {
 	// Simulate a third metric coming in and queuing
 	blipMetricsThirdBatch := getBlipCounterMetrics(metricCount, 40.0, true)
 	err = deltaSink.Send(context.Background(), blipMetricsThirdBatch)
+	require.NoError(t, err)
 
 	// Fail the second batch
 	failChan <- true
@@ -578,13 +581,12 @@ func TestDatadogInDeltaRetrySink(t *testing.T) {
 	// Since the second batch was processed last we expect that the collected metrics
 	// will match the delta values between the second batch and the first batch
 	// once the second batch was successfully submitted.
-	expectedMetrics := map[string]float64{}
-	expectedMetrics = getExpectedMetrics(blipMetricsSecondBatch, blipMetricsFirstBatch)
+	expectedMetrics := getExpectedMetrics(blipMetricsSecondBatch, blipMetricsFirstBatch)
 	if diff := deep.Equal(expectedMetrics, collectedMetrics); diff != nil {
 		t.Fatal(diff)
 	}
 
-	require.Equal(t, metricCount, len(collectedMetrics))
+	require.Len(t, collectedMetrics, metricCount)
 	if diff := deep.Equal(expectedMetrics, collectedMetrics); diff != nil {
 		t.Fatal(diff)
 	}

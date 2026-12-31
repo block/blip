@@ -515,6 +515,9 @@ func ReadTable(table string, db *sql.DB, monitorId string) ([]blip.Plan, error) 
 		plan.Source = table
 		plans = append(plans, plan)
 	}
+	if err := rows.Err(); err != nil {
+		return nil, err
+	}
 
 	return plans, nil
 }

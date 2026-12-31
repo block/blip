@@ -9,8 +9,10 @@ import (
 	"strings"
 	"sync/atomic"
 	"testing"
+	"time"
 
 	"github.com/stretchr/testify/assert"
+	"github.com/stretchr/testify/require"
 
 	"github.com/block/blip/v2"
 	"github.com/block/blip/v2/heartbeat"
@@ -235,9 +237,8 @@ func TestPrepareBlipErrorStopsReader(t *testing.T) {
 }
 
 func TestCollectPFSReturnsDeadlineExceeded(t *testing.T) {
-	// Only the replica check query uses the collect context, so set the
-	// repl-check option to run it. The lag query uses context.Background(),
-	// so the CMR doesn't stop it.
+	// Set the repl-check option to also run the replica check query, which
+	// runs first
 	db := mock.ContextDB()
 	defer db.Close()
 
@@ -450,5 +451,29 @@ func TestPrepareAutoAndPFSOnMySQL80(t *testing.T) {
 			}
 			assert.Equal(t, map[string]string{"fast": LAG_WRITER_PFS, "slow": LAG_WRITER_PFS}, c.lagWriterIn)
 		}
+	}
+}
+
+// TestPrepareReturnsRowError verifies that Prepare returns an error when reading
+// rows fails, and that its query stops when the context ends. With the auto
+// writer, a timeout must not select the Blip heartbeat.
+func TestPrepareReturnsRowError(t *testing.T) {
+	for _, writer := range []string{LAG_WRITER_PFS, "auto"} {
+		t.Run(writer, func(t *testing.T) {
+			c := NewLag(mock.ContextDB())
+			plan := blip.Plan{Levels: map[string]blip.Level{
+				"level": {
+					Name: "level",
+					Collect: map[string]blip.Domain{
+						DOMAIN: {Name: DOMAIN, Options: map[string]string{OPT_WRITER: writer}},
+					},
+				},
+			}}
+			ctx, cancel := context.WithTimeout(t.Context(), 20*time.Millisecond)
+			defer cancel()
+			_, err := c.Prepare(ctx, plan)
+			require.ErrorIs(t, err, context.DeadlineExceeded)
+			assert.Empty(t, c.lagWriterIn)
+		})
 	}
 }

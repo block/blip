@@ -140,6 +140,9 @@ func (c *Binlog) Collect(ctx context.Context, levelName string) ([]blip.MetricVa
 		}
 		total += n
 	}
+	if err := rows.Err(); err != nil {
+		return nil, err
+	}
 
 	metrics := []blip.MetricValue{{
 		Name:  "bytes",

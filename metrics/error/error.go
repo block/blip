@@ -54,6 +54,15 @@ type errorLevelOptions struct {
 	emitTotal         bool
 }
 
+// skipTruncate tells the truncate error policy that the table was not
+// truncated because reading it failed. Without it, the next sample would cover
+// more than one interval but be reported as a one-interval delta.
+func (o *errorLevelOptions) skipTruncate() {
+	if o.truncate {
+		o.truncateErrPolicy.SkipTruncate()
+	}
+}
+
 // Returns a default help message for error collectors
 func help(subdomain string) blip.CollectorHelp {
 	return blip.CollectorHelp{

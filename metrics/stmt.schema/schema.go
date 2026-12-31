@@ -124,7 +124,10 @@ func (c *Schema) Collect(ctx context.Context, levelName string) ([]blip.MetricVa
 			})
 		}
 	}
-	return values, rows.Err()
+	if err := rows.Err(); err != nil {
+		return nil, err
+	}
+	return values, nil
 }
 
 // SummaryQuery selects only known additive counters. The digest catch-all row

@@ -94,6 +94,24 @@ func (t *ErrorHost) Collect(ctx context.Context, levelName string) ([]blip.Metri
 		return nil, nil
 	}
 
+	metrics, err := t.read(ctx, o)
+	if err != nil {
+		o.skipTruncate()
+		return nil, err
+	}
+
+	if o.truncate {
+		err = t.truncate(ctx, levelName)
+		// Process any errors (or lack thereof) with the TruncateErrorPolicy as there is special handling
+		// for the metric values that need to be applied, even if there is not an error. See comments
+		// in `TruncateErrorPolicy` for more details.
+		return o.truncateErrPolicy.TruncateError(err, &o.stop, metrics)
+	}
+
+	return metrics, nil
+}
+
+func (t *ErrorHost) read(ctx context.Context, o *errorLevelOptions) ([]blip.MetricValue, error) {
 	rows, err := t.db.QueryContext(ctx, o.query, o.params...)
 	if err != nil {
 		return nil, err
@@ -128,6 +146,9 @@ func (t *ErrorHost) Collect(ctx context.Context, levelName string) ([]blip.Metri
 		}
 		total[host] += float64(errors)
 	}
+	if err := rows.Err(); err != nil {
+		return nil, err
+	}
 
 	if o.emitTotal {
 		for host, value := range total {
@@ -140,15 +161,7 @@ func (t *ErrorHost) Collect(ctx context.Context, levelName string) ([]blip.Metri
 		}
 	}
 
-	if o.truncate {
-		err = t.truncate(ctx, levelName)
-		// Process any errors (or lack thereof) with the TruncateErrorPolicy as there is special handling
-		// for the metric values that need to be applied, even if there is not an error. See comments
-		// in `TruncateErrorPolicy` for more details.
-		return o.truncateErrPolicy.TruncateError(err, &o.stop, metrics)
-	}
-
-	return metrics, err
+	return metrics, nil
 }
 
 func (t *ErrorHost) truncate(ctx context.Context, levelName string) error {

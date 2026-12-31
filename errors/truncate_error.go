@@ -63,11 +63,8 @@ func (p *TruncateErrorPolicy) TruncateError(err error, stop *bool, collectedMetr
 		if p.Policy.Metric == POLICY_METRIC_ZERO {
 			metrics = make([]blip.MetricValue, 0, len(collectedMetrics))
 			for _, existingMetric := range collectedMetrics {
-				metrics = append(metrics, blip.MetricValue{
-					Type:  existingMetric.Type,
-					Name:  existingMetric.Name,
-					Value: 0,
-				})
+				existingMetric.Value = 0 // keep the group and meta, which identify the series
+				metrics = append(metrics, existingMetric)
 			}
 		}
 	} else {

@@ -42,7 +42,6 @@ func TestFactoryMake_RetryOptions(t *testing.T) {
 		http     bool              // uses HTTPClient.MakeForSink
 	}{
 		{sinkName: "chronosphere", opts: map[string]string{"url": "http://127.0.0.1:3030"}},
-		{sinkName: "signalfx", opts: map[string]string{"auth-token": "token"}, http: true},
 		{sinkName: "datadog", opts: map[string]string{"api-key-auth": "key", "app-key-auth": "key"}, http: true},
 		{sinkName: "prom-pushgateway", opts: map[string]string{"addr": "http://127.0.0.1:9091"}},
 	}

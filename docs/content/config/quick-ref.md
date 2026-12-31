@@ -103,8 +103,6 @@ sinks:
     # No options
   noop:
     # No options
-  signalfx:
-    # See Sinks > signalfx
   # Built-in sinks except log and noop also accept
   # retry options. See Sinks > retry
 

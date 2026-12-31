@@ -24,7 +24,7 @@ It has many features and capabilities, but what really matters is that it [solve
 |**MySQL**|MySQL 5.7 and newer, any distribution, any location|
 |**OS**|Linux|
 |**Go**|Go 1.26 and newer|
-|**Metrics**|&bull; Built-in: Datadog, SignalFx (Splunk), Chronosphere<br>&bull; Custom: any ([Sink plugin]({{< ref "develop/sinks" >}}))|
+|**Metrics**|&bull; Built-in: Datadog, Chronosphere<br>&bull; Custom: any ([Sink plugin]({{< ref "develop/sinks" >}}))|
 
 ## GitHub Repo
 

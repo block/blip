@@ -55,7 +55,6 @@ Blip v2.x is Stable. Existing production-ready components retain their readiness
 |[log]({{< ref "sinks/log" >}})|<span class="ga">Production</span>|
 |[prom-pushgateway]({{< ref "sinks/prom-pushgateway" >}})|New|
 |[retry]({{< ref "sinks/retry" >}})|Stable|
-|[signalfx]({{< ref "sinks/signalfx" >}})|<span class="ga">Production</span>|
 
 ### Cloud
 

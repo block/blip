@@ -44,8 +44,7 @@ Returns registered metric [collectors]({{< ref "/develop/collectors" >}}) and [s
   ],
   "sinks": [
     "datadog",
-    "log",
-    "signalfx"
+    "log"
   ],
 }
 ```

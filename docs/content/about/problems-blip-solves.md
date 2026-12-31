@@ -13,7 +13,7 @@ The same is true for other solutions like the Datadog agent for MySQL and old cl
 
 The telltale sign of this problem is that others solutions stops working when you change the other product.
 For example, the Datadog agent only works with Datadog.
-If you change to SignalFx, or Chronosphere, or other products, the Datadog agent won't works.
+If you change to Chronosphere, or other products, the Datadog agent won't work.
 Likewise, if you're using `mysqld_exporter` and change to Datadog, the former won't work.
 
 ### _Solution_
@@ -21,7 +21,7 @@ Likewise, if you're using `mysqld_exporter` and change to Datadog, the former wo
 Blip was purpose-built for MySQL by MySQL experts.
 It does one thing and it does it extremely well: collect MySQL metrics.
 Moreover, it was built to be agnostic (but smart) about the MySQL distribution and version, where MySQL is running, and where the metrics are sent.
-For example, Blip works with [Percona Server](https://www.percona.com/software/mysql-database/percona-server) running on bare metal on-premise sending metrics to [Splunk](https://www.splunk.com/), or [MariaDB](https://mariadb.com/) running in the cloud sending metrics to [Datadog](https://www.datadoghq.com/), or [MySQL Community Edition](https://www.mysql.com/) running on your laptop dumping metrics to STDOUT.
+For example, Blip works with [Percona Server](https://www.percona.com/software/mysql-database/percona-server) running on bare metal on-premise sending metrics to [Chronosphere](https://chronosphere.io/), or [MariaDB](https://mariadb.com/) running in the cloud sending metrics to [Datadog](https://www.datadoghq.com/), or [MySQL Community Edition](https://www.mysql.com/) running on your laptop dumping metrics to STDOUT.
 
 ## Problem 2: Not cloud-native or cloud-aware
 

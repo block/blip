@@ -166,8 +166,8 @@ func TestConfigRedactedRedactsSinkOptionValues(t *testing.T) {
 			{
 				MonitorId: "sink-monitor",
 				Sinks: blip.ConfigSinks{
-					"signalfx": {
-						"auth-token": fmt.Sprintf("${%s}", envKey),
+					"chronosphere": {
+						"url": fmt.Sprintf("${%s}", envKey),
 					},
 				},
 			},
@@ -202,18 +202,18 @@ func TestConfigRedactedRedactsSinkOptionValues(t *testing.T) {
 		"datadog",
 		"api-key-auth",
 		"api-compress",
-		"signalfx",
-		"auth-token",
+		"chronosphere",
+		"url",
 	} {
 		assert.Contains(t, dump, optionName)
 	}
 	assert.Equal(t, "...", redacted.Sinks["datadog"]["api-key-auth"])
-	assert.Equal(t, "...", redacted.Monitors[0].Sinks["signalfx"]["auth-token"])
+	assert.Equal(t, "...", redacted.Monitors[0].Sinks["chronosphere"]["url"])
 	assert.Equal(t, "...", redacted.Plans.Monitor.Sinks["custom-sink"]["unknown-option"])
 
 	// Redaction must not change the live sink maps.
 	assert.Equal(t, "global-datadog-api-key", cfg.Sinks["datadog"]["api-key-auth"])
-	assert.Equal(t, envToken, cfg.Monitors[0].Sinks["signalfx"]["auth-token"])
+	assert.Equal(t, envToken, cfg.Monitors[0].Sinks["chronosphere"]["url"])
 	assert.Equal(t, "custom-sink-option-value", cfg.Plans.Monitor.Sinks["custom-sink"]["unknown-option"])
 }
 

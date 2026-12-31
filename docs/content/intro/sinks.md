@@ -9,7 +9,6 @@ title: "5. Sinks"
 <b>NOTE</b>:
 You can skip this part of the introduction if:<br>
 <ul>
-<li>You use <a href="https://docs.signalfx.com/en/latest/">SignalFx</a>, or</li>
 <li>You use <a href="https://www.datadoghq.com/">Datadog</a>, or</li>
 <li>You use <a href="https://chronosphere.io/">Chronosphere</a>, or</li>
 <li>You plan to use Blip to emulate and replace <a href="https://github.com/prometheus/mysqld_exporter">Prometheus mysqld_exporter</a></li>
